@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- 每次改版：把下面 data-build 換成新的版本字串（例如日期＋序號），存檔部署即可 -->
 <!-- 註：裝了 Service Worker 之後，更新其實已自動處理；這個版本號主要當「畫面上的版本標籤」＋備援用 -->
-<html lang="zh-Hant" data-build="2026-11-24-1">
+<html lang="zh-Hant" data-build="2026-12-12-1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -36,6 +36,7 @@
     --c-video:#9A5AA6;   /* 影片 · 紫 */
     --c-stock:#1FA98A;   /* 物控 · 青綠 */
     --c-save:#2E9E5B;    /* 存款登錄 · 綠 */
+    --c-gift:#C2364B;    /* 過年禮盒 · 年節紅 */
     --serif:"Noto Serif TC",serif;
     --sans:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
   }
@@ -239,6 +240,18 @@
       <section class="group" style="--gc:var(--c-order)" aria-label="營運">
         <h2 class="group-title"><span class="dot" aria-hidden="true"></span>營運</h2>
         <div class="tools">
+
+          <!-- 2027 過年禮盒預購（三通路共用庫存） -->
+          <a class="tool" style="--hue:var(--c-gift)" href="https://whitelightcoffee.github.io/gift2027/">
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="9" width="17" height="11.5" rx="1.8"/><path d="M2.5 9h19M12 9v11.5"/>
+                <path d="M12 9c-1.2-2.6-4.6-4.4-5.6-2.6C5.6 8 9 9 12 9Zm0 0c1.2-2.6 4.6-4.4 5.6-2.6C18.4 8 15 9 12 9Z"/>
+              </svg>
+            </span>
+            <span class="body"><span class="name">2027 過年禮盒</span><span class="desc">預購登記・即時庫存（網路／林口／新竹）</span></span>
+            <span class="go" aria-hidden="true">→</span>
+          </a>
 
           <!-- 進貨系統 -->
           <a class="tool" style="--hue:var(--c-order)" href="https://whitelightcoffee.github.io/order/">
