@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-build="2026-12-12-2">
+<html lang="zh-Hant" data-build="2026-12-12-3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -259,7 +259,6 @@
   <div class="sh-body" id="shBody"></div>
 </div>
 <div class="toast" id="toast"></div>
-<datalist id="dl-time"><option value="10:00-12:00"><option value="12:00-14:00"><option value="14:00-16:00"><option value="16:00-18:00"></datalist>
 
 <script>
 /* ============================================================
@@ -273,6 +272,7 @@ const CHANNELS = ['網路訊息', '林口門市', '新竹門市'];
 const PICKUPS  = ['林口自取', '新竹自取', '網購出貨'];
 const PAYS     = ['未結帳', '門市已結帳', '網購已結帳'];
 const BAG = '透明提袋';
+const PICKUP_FROM = '2027-01-04';   // 最早可取貨／出貨日
 const PRICE_FALLBACK = {'好年':585, '自在豐盛':585, '網購運費':110};
 const STATUS_FILTERS = [
   {k:'待取貨', label:'待取貨'},
@@ -441,7 +441,7 @@ function renderChips(){
 
 function orderCard(o){
   const st = o['狀態'] === '已取貨' ? 'st-done' : o['狀態'] === '已取消' ? 'st-cancel' : '';
-  const when = [fmtDate(o['預計取貨日期']), o['取貨時段']].filter(Boolean).join(' ') || '取貨日未定';
+  const when = fmtDate(o['預計取貨日期']) || '取貨日未定';
   const stBadge = o['狀態'] === '已取貨' ? `<span class="badge b-done">${doneWord(o)}</span>` : o['狀態'] === '已取消' ? '<span class="badge b-cancel">已取消</span>' : '';
   return `<button class="ord ${st}" onclick="openDetail('${esc(o['訂單編號'])}')">
     <div class="orow">
@@ -461,7 +461,7 @@ function renderList(){
   if (state.view === 'sched'){ renderSched(); return; }
   const list = state.data.orders
     .filter(o => matchStatus(o, state.status) && (state.chan === 'all' || o['通路'] === state.chan) && matchQ(o))
-    .sort((a,b) => (a['預計取貨日期']||'9999').localeCompare(b['預計取貨日期']||'9999') || (a['取貨時段']||'').localeCompare(b['取貨時段']||'') || a['訂單編號'].localeCompare(b['訂單編號']));
+    .sort((a,b) => (a['預計取貨日期']||'9999').localeCompare(b['預計取貨日期']||'9999') || a['訂單編號'].localeCompare(b['訂單編號']));
   const sum = {}; BOXES.forEach(b => sum[b] = list.reduce((s,o)=>s+(o[b]||0),0));
   const amt = list.filter(o => o['狀態'] !== '已取消').reduce((s,o)=>s+amountOf(o),0);
   $('count').textContent = `${list.length} 筆 · ` + BOXES.map(b => `${b} ${sum[b]} 盒`).join('、') + ` · 合計 ${money(amt)}`;
@@ -520,7 +520,7 @@ function openDetail(id){
     ['電話', `<a href="tel:${esc(o['電話'].replace(/[^\d+]/g,''))}">${esc(o['電話'])}</a>`, true],
     ['Email', o['Email'] ? `<a href="mailto:${esc(o['Email'])}">${esc(o['Email'])}</a>` : '', true],
     ['通路', o['通路']],
-    ['取貨', [o['取貨方式'], fmtDate(o['預計取貨日期']), o['取貨時段']].filter(Boolean).join('　')],
+    ['取貨', [o['取貨方式'], fmtDate(o['預計取貨日期'])].filter(Boolean).join('　')],
     ['收件地址', o['收件地址']],
     ['結帳', o['結帳方式']],
     ['狀態', o['狀態'] === '已取貨' ? doneWord(o) : o['狀態']],
@@ -607,10 +607,7 @@ function openForm(id){
     <div class="fgroup"><h3>取貨</h3>
       <div class="f"><label>取貨方式 <span class="req">*</span></label>${pick('取貨方式', PICKUPS)}</div>
       <div class="f" id="addrRow"><label>收件地址 <span class="req">*</span></label><input id="f-addr" value="${esc(o?.['收件地址'])}" autocomplete="off" placeholder="網購出貨必填"></div>
-      <div class="f two">
-        <div><label id="dateLbl">預計取貨日期</label><input id="f-date" type="date" value="${esc(o?.['預計取貨日期'])}"></div>
-        <div><label>時段</label><input id="f-time" list="dl-time" placeholder="例：14:00-16:00" value="${esc(o?.['取貨時段'])}"></div>
-      </div>
+      <div class="f"><label id="dateLbl">預計取貨日期</label><input id="f-date" type="date" min="${PICKUP_FROM}" value="${esc(o?.['預計取貨日期'])}"><div class="hint">${fmtDate(PICKUP_FROM)} 起才可以取貨</div></div>
     </div>
     <div class="fgroup"><h3>結帳與備註</h3>
       <div class="f"><label>結帳方式</label>${pick('結帳方式', PAYS)}</div>
@@ -656,7 +653,7 @@ async function submitForm(){
   const data = {
     '通路': fm['通路'], '顧客姓名': $('f-name').value.trim(), '電話': $('f-phone').value.trim(),
     'Email': $('f-email').value.trim(), '取貨方式': fm['取貨方式'],
-    '收件地址': fm['取貨方式'] === '網購出貨' ? $('f-addr').value.trim() : '', '預計取貨日期': $('f-date').value, '取貨時段': $('f-time').value.trim(),
+    '收件地址': fm['取貨方式'] === '網購出貨' ? $('f-addr').value.trim() : '', '預計取貨日期': $('f-date').value,
     '結帳方式': fm['結帳方式'], '備註': $('f-note').value.trim(),
   };
   BOXES.concat([BAG]).forEach(b => data[b] = fm[b] || 0);
@@ -666,6 +663,7 @@ async function submitForm(){
   if (BOXES.every(b => !data[b])) return err.textContent = '請至少訂一盒';
   if (BOXES.some(b => data[b] > availFor(b))) return err.textContent = '數量超過可賣庫存';
   if (!data['取貨方式']) return err.textContent = '請選擇取貨方式';
+  if (data['預計取貨日期'] && data['預計取貨日期'] < PICKUP_FROM) return err.textContent = `取貨日期要在 ${fmtDate(PICKUP_FROM)} 以後`;
   if (data['取貨方式'] === '網購出貨' && !data['收件地址']) return err.textContent = '網購出貨請填收件地址';
   if (data['Email'] && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data['Email'])) return err.textContent = 'Email 格式不對';
 
