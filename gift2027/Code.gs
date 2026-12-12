@@ -25,7 +25,10 @@ var PAYS = ['未結帳', '門市已結帳', '網購已結帳'];
 var STATUSES = ['待取貨', '已取貨', '已取消'];
 var BAG = '透明提袋'; // 買兩盒可加一個透明塑膠雙盒提袋（每盒本來就附紙提袋，不用登記）
 var HEADERS = ['訂單編號', '建立時間', '通路', '顧客姓名', '電話', 'Email', '好年', '自在豐盛', BAG,
-  '取貨方式', '收件地址', '預計取貨日期', '取貨時段', '結帳方式', '狀態', '備註', '經手人', '最後更新'];
+  '取貨方式', '收件地址', '預計取貨日期', '取貨時段', '結帳方式', '狀態', '備註', '經手人', '最後更新',
+  '金額'];
+// 價格預設值（實際以「設定」分頁為準；舊試算表沒有這幾列時，程式會自動補上）
+var PRICE_DEFAULTS = [['好年 單價', 585, '每盒售價'], ['自在豐盛 單價', 585, '每盒售價'], ['網購運費', 110, '網購出貨每筆訂單固定運費，不論盒數']];
 var TZ = 'Asia/Taipei';
 
 /* ---------------- 安裝 ---------------- */
@@ -53,9 +56,43 @@ function setup() {
     st.getRange('B4').setNumberFormat('@');
     st.setColumnWidth(1, 140); st.setColumnWidth(3, 360);
   }
+  ensureSchema_();
   Logger.log('通行碼：' + st.getRange('B4').getDisplayValue() + '（在「設定」分頁 B4，可自行修改）');
   var def = ss.getSheetByName('工作表1') || ss.getSheetByName('Sheet1');
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 2) ss.deleteSheet(def);
+}
+
+/* 舊版試算表升級：訂單分頁補上缺少的欄位（加在最右邊）、設定分頁補上價格列 */
+function ensureSchema_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(ORDER_SHEET);
+  var addedAmount = false, head = [];
+  if (sh && sh.getLastRow() > 0) {
+    head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    HEADERS.forEach(function (h) {
+      if (head.indexOf(h) < 0) {
+        head.push(h);
+        if (h === '金額' && sh.getLastRow() > 1) addedAmount = true;
+        sh.getRange(1, head.length).setValue(h).setFontWeight('bold').setBackground('#F1F2EE');
+      }
+    });
+  }
+  var st = ss.getSheetByName(SETTING_SHEET);
+  if (st && st.getLastRow() > 0) {
+    var keys = st.getRange(1, 1, st.getLastRow(), 1).getValues().map(function (r) { return String(r[0]).trim(); });
+    PRICE_DEFAULTS.forEach(function (row) {
+      if (keys.indexOf(row[0]) < 0) {
+        st.getRange(st.getLastRow() + 1, 1, 1, 3).setValues([row]);
+        keys.push(row[0]);
+      }
+    });
+  }
+  // 剛補上「金額」欄時，幫舊訂單算好填進去
+  if (sh && addedAmount) {
+    var set = settings_();
+    var col = head.indexOf('金額') + 1;
+    readOrders_().forEach(function (o) { sh.getRange(o._row, col).setNumberFormat('0').setValue(amount_(o, set.prices)); });
+  }
 }
 
 /* ---------------- 入口 ---------------- */
@@ -75,6 +112,7 @@ function doPost(e) {
     var lock = LockService.getScriptLock();
     if (!lock.tryLock(20000)) throw new Error('系統忙碌中，請再按一次');
     try {
+      ensureSchema_();
       if (body.action === 'add') return addOrder_(body);
       if (body.action === 'update') return updateOrder_(body);
       throw new Error('未知的動作');
@@ -105,7 +143,12 @@ function settings_() {
   rows.forEach(function (r) { map[String(r[0]).trim()] = r[1]; });
   var totals = {};
   BOXES.forEach(function (b) { totals[b] = Number(map[b + ' 總量']) || 0; });
-  return { totals: totals, code: String(map['通行碼'] || '').trim(), prefix: String(map['訂單編號前綴'] || 'NY').trim() };
+  var prices = {};
+  PRICE_DEFAULTS.forEach(function (row) {
+    var v = map[row[0]];
+    prices[row[0].replace(' 單價', '')] = (v === '' || v == null || isNaN(Number(v))) ? row[1] : Number(v);
+  });
+  return { totals: totals, prices: prices, code: String(map['通行碼'] || '').trim(), prefix: String(map['訂單編號前綴'] || 'NY').trim() };
 }
 
 function checkCode_(code) {
@@ -176,7 +219,13 @@ function stock_(orders, totals) {
 function snapshot_() {
   var set = settings_();
   var orders = readOrders_();
+  orders.forEach(function (o) {
+    // 舊訂單沒有金額時，用目前價格補算給畫面看
+    var v = Number(String(o['金額'] || '').replace(/[,$\s]/g, ''));
+    o['金額'] = o['金額'] !== '' && o['金額'] != null && !isNaN(v) ? v : amount_(o, set.prices);
+  });
   return {
+    prices: set.prices,
     stock: stock_(orders, set.totals),
     orders: orders.map(function (o) { delete o._row; return o; }),
     sheetUrl: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
@@ -215,6 +264,13 @@ function clean_(data, base) {
   return o;
 }
 
+function amount_(o, prices) {
+  var sum = 0;
+  BOXES.forEach(function (b) { sum += (o[b] || 0) * (prices[b] || 0); });
+  if (o['取貨方式'] === '網購出貨' && sum > 0) sum += prices['網購運費'] || 0;
+  return sum;
+}
+
 function ensureStock_(stock, newOrder, oldOrder) {
   var short = [];
   BOXES.forEach(function (b) {
@@ -235,7 +291,7 @@ function writeRow_(sh, row, o) {
   var line = head.map(function (h) { return o.hasOwnProperty(h) ? o[h] : ''; });
   sh.getRange(row, 1, 1, line.length).setNumberFormat('@').setValues([line.map(String)]);
   // 數量欄改回數字，方便在試算表加總
-  BOXES.concat([BAG]).forEach(function (b) {
+  BOXES.concat([BAG, '金額']).forEach(function (b) {
     var c = head.indexOf(b);
     if (c >= 0) sh.getRange(row, c + 1).setNumberFormat('0').setValue(Number(o[b]) || 0);
   });
@@ -258,6 +314,7 @@ function addOrder_(body) {
   o['建立時間'] = now;
   o['最後更新'] = now;
   o['經手人'] = String(body.staff || '').trim();
+  o['金額'] = amount_(o, set.prices);
 
   var sh = orderSheet_();
   writeRow_(sh, sh.getLastRow() + 1, o);
@@ -280,6 +337,7 @@ function updateOrder_(body) {
   var staff = String(body.staff || '').trim();
   o['經手人'] = old['經手人'] && staff && old['經手人'].indexOf(staff) < 0 ? old['經手人'] + '、' + staff : (old['經手人'] || staff);
   o['最後更新'] = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+  o['金額'] = amount_(o, set.prices);
 
   writeRow_(orderSheet_(), old._row, o);
   var snap = snapshot_();
