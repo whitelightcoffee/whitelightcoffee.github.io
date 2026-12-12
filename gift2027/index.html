@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-build="2026-12-12-1">
+<html lang="zh-Hant" data-build="2026-12-12-2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -104,6 +104,12 @@
   .ometa{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
   .oside{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
   .qty{font-size:13px;font-weight:700;white-space:nowrap}
+  .amt{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .ord.st-cancel .amt{text-decoration:line-through;color:var(--muted)}
+  .totalbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;color:var(--ink-soft)}
+  .totalbox div{display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums}
+  .totalbox .sum{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;color:var(--ink);font-weight:700;font-size:17px}
+  .totalbox .sum b{color:var(--ny)}
   .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
   .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;letter-spacing:.02em;background:#F1F2EE;color:var(--ink-soft)}
   .b-unpaid{background:color-mix(in srgb,var(--danger) 12%,#fff);color:var(--danger)}
@@ -267,6 +273,7 @@ const CHANNELS = ['網路訊息', '林口門市', '新竹門市'];
 const PICKUPS  = ['林口自取', '新竹自取', '網購出貨'];
 const PAYS     = ['未結帳', '門市已結帳', '網購已結帳'];
 const BAG = '透明提袋';
+const PRICE_FALLBACK = {'好年':585, '自在豐盛':585, '網購運費':110};
 const STATUS_FILTERS = [
   {k:'待取貨', label:'待取貨'},
   {k:'unpaid', label:'未結帳'},
@@ -298,6 +305,14 @@ function fmtDate(d){
 }
 function qtyText(o){ return BOXES.filter(b => o[b] > 0).map(b => `${b}×${o[b]}`).concat(o[BAG] > 0 ? [`提袋×${o[BAG]}`] : []).join('　'); }
 function payClass(p){ return p === '未結帳' ? 'b-unpaid' : 'b-paid'; }
+function prices(){ return {...PRICE_FALLBACK, ...(state.data?.prices || {})}; }
+function money(n){ return 'NT$' + Number(n || 0).toLocaleString('en-US'); }
+function calcAmount(o){
+  const p = prices(); const sub = BOXES.reduce((s,b)=>s+(o[b]||0)*(p[b]||0),0);
+  const ship = o['取貨方式'] === '網購出貨' && sub > 0 ? (p['網購運費']||0) : 0;
+  return {sub, ship, total: sub + ship};
+}
+function amountOf(o){ return typeof o['金額'] === 'number' ? o['金額'] : calcAmount(o).total; }
 function doneWord(o){ return o['取貨方式'] === '網購出貨' ? '已出貨' : '已取貨'; }
 function byId(id){ return (state.data?.orders || []).find(o => o['訂單編號'] === id); }
 
@@ -434,7 +449,7 @@ function orderCard(o){
         <div class="oname">${esc(o['顧客姓名'])}<small>${esc(o['電話'])}</small></div>
         <div class="ometa">${esc(when)} · ${esc(o['取貨方式'])}</div>
       </div>
-      <div class="oside"><span class="qty">${esc(qtyText(o))}</span></div>
+      <div class="oside"><span class="qty">${esc(qtyText(o))}</span><span class="amt">${money(amountOf(o))}</span></div>
     </div>
     <div class="badges">${stBadge}<span class="badge ${payClass(o['結帳方式'])}">${esc(o['結帳方式'])}</span><span class="badge">${esc(o['通路'])}</span><span class="badge">${esc(o['訂單編號'])}</span></div>
   </button>`;
@@ -448,7 +463,8 @@ function renderList(){
     .filter(o => matchStatus(o, state.status) && (state.chan === 'all' || o['通路'] === state.chan) && matchQ(o))
     .sort((a,b) => (a['預計取貨日期']||'9999').localeCompare(b['預計取貨日期']||'9999') || (a['取貨時段']||'').localeCompare(b['取貨時段']||'') || a['訂單編號'].localeCompare(b['訂單編號']));
   const sum = {}; BOXES.forEach(b => sum[b] = list.reduce((s,o)=>s+(o[b]||0),0));
-  $('count').textContent = `${list.length} 筆 · ` + BOXES.map(b => `${b} ${sum[b]} 盒`).join('、');
+  const amt = list.filter(o => o['狀態'] !== '已取消').reduce((s,o)=>s+amountOf(o),0);
+  $('count').textContent = `${list.length} 筆 · ` + BOXES.map(b => `${b} ${sum[b]} 盒`).join('、') + ` · 合計 ${money(amt)}`;
   if (!list.length){ $('listWrap').innerHTML = '<div class="empty">沒有符合的訂單</div>'; return; }
   const groups = new Map();
   list.forEach(o => { const k = o['預計取貨日期'] || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
@@ -499,6 +515,8 @@ function openDetail(id){
   const o = byId(id); if (!o) return;
   const rows = [
     ['訂購', qtyText(o)],
+    ['金額', (() => { const c = calcAmount(o), a = amountOf(o);
+      return `<b>${money(a)}</b>` + (c.ship && a === c.total ? `<br><small style="color:var(--muted)">禮盒 ${money(c.sub)} ＋ 運費 ${money(c.ship)}</small>` : ''); })(), true],
     ['電話', `<a href="tel:${esc(o['電話'].replace(/[^\d+]/g,''))}">${esc(o['電話'])}</a>`, true],
     ['Email', o['Email'] ? `<a href="mailto:${esc(o['Email'])}">${esc(o['Email'])}</a>` : '', true],
     ['通路', o['通路']],
@@ -585,6 +603,7 @@ function openForm(id){
         <button type="button" onclick="bump(BAG,1)">＋</button>
       </div>
     </div>
+    <div class="totalbox" id="totalBox"></div>
     <div class="fgroup"><h3>取貨</h3>
       <div class="f"><label>取貨方式 <span class="req">*</span></label>${pick('取貨方式', PICKUPS)}</div>
       <div class="f" id="addrRow"><label>收件地址 <span class="req">*</span></label><input id="f-addr" value="${esc(o?.['收件地址'])}" autocomplete="off" placeholder="網購出貨必填"></div>
@@ -615,6 +634,12 @@ function syncForm(){
   if ($('dateLbl')) $('dateLbl').textContent = ship ? '預計出貨日期' : '預計取貨日期';
   const boxes = BOXES.reduce((s,b)=>s+(fm[b]||0),0);
   if ($('bagRow')) $('bagRow').hidden = boxes < 2 && !fm[BAG];
+  if ($('totalBox')){
+    const p = prices(), c = calcAmount(fm);
+    $('totalBox').innerHTML = BOXES.filter(b => fm[b] > 0).map(b => `<div><span>${b} ${fm[b]} × ${money(p[b])}</span><span>${money(fm[b]*p[b])}</span></div>`).join('')
+      + (c.ship ? `<div><span>網購運費（每筆固定）</span><span>${money(c.ship)}</span></div>` : '')
+      + `<div class="sum"><span>訂單總金額</span><b>${money(c.total)}</b></div>`;
+  }
 }
 function bump(b, d){ fm[b] = Math.max(0, (fm[b]||0) + d); $('q-'+b).value = fm[b]; refreshAvail(); }
 function refreshAvail(){
