@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-build="2026-12-12-3">
+<html lang="zh-Hant" data-build="2026-12-12-4">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -291,7 +291,8 @@ const $ = id => document.getElementById(id);
 function gasUrl(){ return localStorage.getItem('ny_gas_url') || GAS_URL_DEFAULT; }
 function hasUrl(){ const u = gasUrl(); return u && u.indexOf('PASTE_') !== 0; }
 function code(){ return localStorage.getItem('ny_code') || ''; }
-function staffName(){ return localStorage.getItem('ny_staff') || ''; }
+// 經手人不記在手機上：店務手機多人共用，每筆都要自己填
+try { localStorage.removeItem('ny_staff'); } catch(e){}
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg, ms){
   const t = $('toast'); t.textContent = msg; t.classList.add('on');
@@ -330,7 +331,7 @@ async function api(params){
 }
 async function post(body){
   const r = await fetch(gasUrl(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({...body, code: code(), staff: staffName()})});
+    body: JSON.stringify({...body, code: code()})});
   return handle(r);
 }
 
@@ -612,7 +613,7 @@ function openForm(id){
     <div class="fgroup"><h3>結帳與備註</h3>
       <div class="f"><label>結帳方式</label>${pick('結帳方式', PAYS)}</div>
       <div class="f"><label>備註</label><textarea id="f-note" placeholder="統編／載具、匯款末五碼、特殊需求…">${esc(o?.['備註'])}</textarea></div>
-      <div class="f"><label>經手人</label><input id="f-staff" value="${esc(staffName())}" placeholder="你的名字（這支手機會記住）"></div>
+      <div class="f"><label>經手人 <span class="req">*</span></label><input id="f-staff" value="" autocomplete="off" placeholder="這筆是誰登記／修改的？請填你的名字"></div>
     </div>
     <div class="err" id="f-err"></div>
     <div class="actions"><button class="btn ny" id="f-go" onclick="submitForm()">${o ? '儲存修改' : '送出預購'}</button></div>
@@ -668,13 +669,14 @@ async function submitForm(){
   if (data['Email'] && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data['Email'])) return err.textContent = 'Email 格式不對';
 
   const staff = $('f-staff').value.trim();
-  if (staff) localStorage.setItem('ny_staff', staff);
+  if (!staff){ $('f-staff').classList.add('bad'); $('f-staff').focus(); return err.textContent = '請填經手人'; }
+  $('f-staff').classList.remove('bad');
   localStorage.setItem('ny_chan', data['通路']);
   localStorage.setItem('ny_pick', data['取貨方式']);
 
   const btn = $('f-go'); btn.disabled = true; btn.textContent = '送出中…';
   try{
-    const d = fm.id ? await post({action:'update', id: fm.id, data}) : await post({action:'add', data});
+    const d = fm.id ? await post({action:'update', id: fm.id, data, staff}) : await post({action:'add', data, staff});
     applyData(d);
     toast(fm.id ? '已儲存' : `已登記 ${d.id}`);
     openDetail(d.id);
