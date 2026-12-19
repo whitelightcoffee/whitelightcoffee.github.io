@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-build="2026-12-12-4">
+<html lang="zh-Hant" data-build="2026-12-19-1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -277,6 +277,7 @@ const PRICE_FALLBACK = {'好年':585, '自在豐盛':585, '網購運費':110};
 const STATUS_FILTERS = [
   {k:'待取貨', label:'待取貨'},
   {k:'unpaid', label:'未結帳'},
+  {k:'remit',  label:'匯款待核對'},
   {k:'已取貨', label:'已取貨／出貨'},
   {k:'已取消', label:'已取消'},
   {k:'all',    label:'全部'},
@@ -314,6 +315,12 @@ function calcAmount(o){
   return {sub, ship, total: sub + ship};
 }
 function amountOf(o){ return typeof o['金額'] === 'number' ? o['金額'] : calcAmount(o).total; }
+function remitBadge(o){
+  if (!o['匯款末五碼']) return '';
+  return o['匯款核對'] === '已核對'
+    ? `<span class="badge b-paid">匯款已核對</span>`
+    : `<span class="badge b-deposit">匯款 ${esc(o['匯款末五碼'])} 待核對</span>`;
+}
 function doneWord(o){ return o['取貨方式'] === '網購出貨' ? '已出貨' : '已取貨'; }
 function byId(id){ return (state.data?.orders || []).find(o => o['訂單編號'] === id); }
 
@@ -423,12 +430,13 @@ function renderStock(){
 
 function matchStatus(o, k){
   if (k === 'all') return true;
+  if (k === 'remit') return o['狀態'] !== '已取消' && !!o['匯款末五碼'] && o['匯款核對'] !== '已核對';
   if (k === 'unpaid') return o['狀態'] !== '已取消' && o['結帳方式'] === '未結帳';
   return o['狀態'] === k;
 }
 function matchQ(o){
   if (!state.q) return true;
-  const hay = [o['訂單編號'], o['顧客姓名'], o['電話'], o['Email'], o['收件地址'], o['備註'], o['經手人']].join(' ').toLowerCase();
+  const hay = [o['訂單編號'], o['顧客姓名'], o['電話'], o['Email'], o['收件地址'], o['備註'], o['經手人'], o['匯款末五碼']].join(' ').toLowerCase();
   return state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w) || hay.replace(/[-\s]/g,'').includes(w.replace(/[-\s]/g,'')));
 }
 function renderChips(){
@@ -452,7 +460,7 @@ function orderCard(o){
       </div>
       <div class="oside"><span class="qty">${esc(qtyText(o))}</span><span class="amt">${money(amountOf(o))}</span></div>
     </div>
-    <div class="badges">${stBadge}<span class="badge ${payClass(o['結帳方式'])}">${esc(o['結帳方式'])}</span><span class="badge">${esc(o['通路'])}</span><span class="badge">${esc(o['訂單編號'])}</span></div>
+    <div class="badges">${stBadge}<span class="badge ${payClass(o['結帳方式'])}">${esc(o['結帳方式'])}</span>${remitBadge(o)}<span class="badge">${esc(o['通路'])}</span><span class="badge">${esc(o['訂單編號'])}</span></div>
   </button>`;
 }
 
@@ -524,6 +532,7 @@ function openDetail(id){
     ['取貨', [o['取貨方式'], fmtDate(o['預計取貨日期'])].filter(Boolean).join('　')],
     ['收件地址', o['收件地址']],
     ['結帳', o['結帳方式']],
+    ['匯款', o['匯款末五碼'] ? `末五碼 ${o['匯款末五碼']}・${o['匯款核對'] || '未核對'}` : ''],
     ['狀態', o['狀態'] === '已取貨' ? doneWord(o) : o['狀態']],
     ['備註', o['備註']],
     ['經手人', o['經手人']],
@@ -535,6 +544,12 @@ function openDetail(id){
     <dl class="kv">${rows.map(([k,v,raw]) => `<div><dt>${k}</dt><dd>${raw ? v : esc(v)}</dd></div>`).join('')}</dl>
     ${live ? `<div class="qa"><h3>結帳方式</h3><div class="pick" style="margin-top:8px">
       ${PAYS.map(p => `<button class="${o['結帳方式']===p?'on':''}" onclick="quick('${esc(id)}',{'結帳方式':'${p}'},this)">${p}</button>`).join('')}</div></div>` : ''}
+    ${live ? `<div class="qa"><h3>匯款核對</h3>${o['匯款末五碼']
+      ? `<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="flex:1;font-size:15px">末五碼 <b style="font-size:18px;letter-spacing:.08em">${esc(o['匯款末五碼'])}</b></span>
+         ${o['匯款核對']==='已核對'
+           ? `<span class="badge b-paid">已核對</span><button class="btn" style="flex:0 0 auto;padding:8px 12px;font-size:13px" onclick="quick('${esc(id)}',{'匯款核對':'未核對'},this)">改回未核對</button>`
+           : `<button class="btn okb" style="flex:0 0 auto;padding:9px 14px;font-size:14px" onclick="quick('${esc(id)}',{'匯款核對':'已核對'},this)">✓ 確認已入帳</button>`}</div>`
+      : `<div class="small" style="text-align:left">還沒填匯款末五碼，要核對請按「編輯」補上</div>`}</div>` : ''}
     <div class="actions">
       ${o['狀態']==='待取貨' ? `<button class="btn okb" onclick="quick('${esc(id)}',{'狀態':'已取貨'},this)">✓ 標記${doneWord(o)}</button>` : ''}
       ${o['狀態']==='已取貨' ? `<button class="btn" onclick="quick('${esc(id)}',{'狀態':'待取貨'},this)">改回待取貨</button>` : ''}
@@ -612,7 +627,8 @@ function openForm(id){
     </div>
     <div class="fgroup"><h3>結帳與備註</h3>
       <div class="f"><label>結帳方式</label>${pick('結帳方式', PAYS)}</div>
-      <div class="f"><label>備註</label><textarea id="f-note" placeholder="統編／載具、匯款末五碼、特殊需求…">${esc(o?.['備註'])}</textarea></div>
+      <div class="f"><label>匯款末五碼</label><input id="f-remit" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="顧客用匯款付的才要填" value="${esc(o?.['匯款末五碼'])}"><div class="hint">填了之後會列在「匯款待核對」，查帳確認後在訂單裡按「確認已入帳」</div></div>
+      <div class="f"><label>備註</label><textarea id="f-note" placeholder="統編／載具、特殊需求…">${esc(o?.['備註'])}</textarea></div>
       <div class="f"><label>經手人 <span class="req">*</span></label><input id="f-staff" value="" autocomplete="off" placeholder="這筆是誰登記／修改的？請填你的名字"></div>
     </div>
     <div class="err" id="f-err"></div>
@@ -656,6 +672,7 @@ async function submitForm(){
     'Email': $('f-email').value.trim(), '取貨方式': fm['取貨方式'],
     '收件地址': fm['取貨方式'] === '網購出貨' ? $('f-addr').value.trim() : '', '預計取貨日期': $('f-date').value,
     '結帳方式': fm['結帳方式'], '備註': $('f-note').value.trim(),
+    '匯款末五碼': $('f-remit').value.replace(/\s/g,''),
   };
   BOXES.concat([BAG]).forEach(b => data[b] = fm[b] || 0);
   if (!data['通路']) return err.textContent = '請選擇通路';
@@ -666,6 +683,7 @@ async function submitForm(){
   if (!data['取貨方式']) return err.textContent = '請選擇取貨方式';
   if (data['預計取貨日期'] && data['預計取貨日期'] < PICKUP_FROM) return err.textContent = `取貨日期要在 ${fmtDate(PICKUP_FROM)} 以後`;
   if (data['取貨方式'] === '網購出貨' && !data['收件地址']) return err.textContent = '網購出貨請填收件地址';
+  if (data['匯款末五碼'] && !/^\d{5}$/.test(data['匯款末五碼'])) return err.textContent = '匯款末五碼要是 5 位數字';
   if (data['Email'] && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data['Email'])) return err.textContent = 'Email 格式不對';
 
   const staff = $('f-staff').value.trim();
