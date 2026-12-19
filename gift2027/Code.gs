@@ -23,10 +23,11 @@ var CHANNELS = ['網路訊息', '林口門市', '新竹門市'];
 var PICKUPS = ['林口自取', '新竹自取', '網購出貨'];
 var PAYS = ['未結帳', '門市已結帳', '網購已結帳'];
 var STATUSES = ['待取貨', '已取貨', '已取消'];
+var REMIT_CHECKS = ['', '未核對', '已核對'];
 var BAG = '透明提袋'; // 買兩盒可加一個透明塑膠雙盒提袋（每盒本來就附紙提袋，不用登記）
 var HEADERS = ['訂單編號', '建立時間', '通路', '顧客姓名', '電話', 'Email', '好年', '自在豐盛', BAG,
   '取貨方式', '收件地址', '預計取貨日期', '取貨時段', '結帳方式', '狀態', '備註', '經手人', '最後更新',
-  '金額'];
+  '金額', '匯款末五碼', '匯款核對'];
 // 價格預設值（實際以「設定」分頁為準；舊試算表沒有這幾列時，程式會自動補上）
 var PRICE_DEFAULTS = [['好年 單價', 585, '每盒售價'], ['自在豐盛 單價', 585, '每盒售價'], ['網購運費', 110, '網購出貨每筆訂單固定運費，不論盒數']];
 var TZ = 'Asia/Taipei';
@@ -39,7 +40,7 @@ function setup() {
     sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#F1F2EE');
     sh.setFrozenRows(1);
     // 電話、日期、時段當純文字存，避免 0 開頭被吃掉、日期被時區轉換
-    ['電話', 'Email', '收件地址', '預計取貨日期', '取貨時段', '訂單編號'].forEach(function (h) {
+    ['電話', 'Email', '收件地址', '預計取貨日期', '取貨時段', '訂單編號', '匯款末五碼'].forEach(function (h) {
       sh.getRange(2, HEADERS.indexOf(h) + 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
     });
   }
@@ -250,6 +251,13 @@ function clean_(data, base) {
   o['結帳方式'] = String(pick('結帳方式') || '未結帳').trim();
   o['狀態'] = String(pick('狀態') || '待取貨').trim();
   o['備註'] = String(pick('備註') || '').trim();
+  // 匯款核對：有末五碼就要有核對狀態；末五碼一改就回到「未核對」
+  o['匯款末五碼'] = String(pick('匯款末五碼') || '').replace(/\s/g, '');
+  o['匯款核對'] = String(pick('匯款核對') || '').trim();
+  if (o['匯款末五碼'] && !/^\d{5}$/.test(o['匯款末五碼'])) throw new Error('匯款末五碼要是 5 位數字');
+  if (REMIT_CHECKS.indexOf(o['匯款核對']) < 0) throw new Error('匯款核對狀態不對');
+  if (!o['匯款末五碼']) o['匯款核對'] = '';
+  else if (!o['匯款核對'] || (base && src.hasOwnProperty('匯款末五碼') && String(base['匯款末五碼'] || '') !== o['匯款末五碼'])) o['匯款核對'] = '未核對';
 
   if (CHANNELS.indexOf(o['通路']) < 0) throw new Error('請選擇通路');
   if (!o['顧客姓名']) throw new Error('請填顧客姓名');
