@@ -85,7 +85,7 @@ SC['scene-satchel'] = () => {
     const pk = [[-110, -170], [110, -174], [122, -50], [0, -34], [-120, -46]]; k.mask(pk); k.wash(pk, C.coat, { a: .8, blur: 6 }); k.line(pk, { w: 5, closed: true, passes: 2 }); k.line([[-114, -138], [0, -122], [114, -142]], { w: 3.6 }); k.at(0, -84, 1, () => wlLogo(k, 34)); k.hatch(-206, -160, -200, -40, 12, 44, 12, { w: 2.4 }); k.hatch(150, -70, 200, -180, 9, 26, 22, { w: 2.2 });
     for (const s of [-1, 1]) { k.line([[s * 150, -280], [s * 156, -140], [s * 146, -20]], { w: 9 }); k.oval(s * 154, -160, 16, 14, { w: 4 }); }
   });
-  k.at(880, 894, 1.4, () => cat(k, { mood: 'shock', tilt: 0 }), { flip: true });
+  k.at(880, 894, 1.4, () => cat(k, { mood: 'wow', gaze: [1.6, .8], tilt: 0 }), { flip: true });
   return k;
 };
 /* 種子 */
@@ -108,7 +108,7 @@ SC['weather-rain'] = () => {
   for (const [x, y] of [[230, 170], [520, 120], [860, 150]]) { k.line([[x - 110, y + 50], [x - 90, y - 10], [x - 30, y - 30], [x + 20, y - 50], [x + 80, y - 20], [x + 130, y + 20], [x + 120, y + 56]], { w: 4, passes: 2, wob: 5 }); k.scribble(x - 80, y + 40, 160, 24, 5, { w: 2 }); }
   birch(k, 170, 770, 540, 74); birch(k, 1040, 760, 500, 66); birch(k, 270, 740, 400, 44); ground(k, '#7d8a5a', '#6f86a8');
   for (let i = 0; i < 150; i++) { const x = k.rnd(60, 1160), y = k.rnd(210, 760), l = k.rnd(26, 70); if (x > 430 && x < 760 && y > 270) continue; k.line([[x, y], [x - l * .22, y + l]], { w: k.rnd(1.2, 2.8), color: k.r() < .5 ? '#4b6185' : INK, a: .6, wob: .5, taper: .1 }); }
-  k.grass(110, 1100, 790, 60, { h: 44, spread: 20 }); k.wash(Ink.ell(610, 830, 230, 30), '#6f86a8', { a: .6, blur: 10 }); pair(k, { umbrella: true, arm: 'hold', pack: .8 }, { mood: 'flat', tilt: 0 });
+  k.grass(110, 1100, 790, 60, { h: 44, spread: 20 }); k.wash(Ink.ell(610, 830, 230, 30), '#6f86a8', { a: .6, blur: 10 }); pair(k, { umbrella: true, arm: 'hold', pack: .8 }, { gaze: [-1.6, -1.6], tilt: 0 });
   for (const [x, y, r] of [[420, 846, 50], [820, 850, 60], [640, 866, 40], [900, 820, 30]]) { k.oval(x, y, r, r * .2, { w: 2.2 }); k.oval(x, y, r * .5, r * .1, { w: 1.8 }); }
   k.grass(300, 460, 850, 14, { h: 36 }); k.grass(830, 1000, 840, 14, { h: 36 }); return k;
 };
@@ -119,7 +119,7 @@ SC['weather-wind'] = () => {
   for (const [y, x0, x1, c] of [[150, 1130, 380, 1], [240, 1000, 90, 0], [330, 1160, 800, 1], [430, 420, 60, 1], [500, 1140, 780, 0], [90, 760, 200, 0]]) { const p = [[x1 + 60, y + 34], [x1 + 10, y + 26], [x1 + 4, y - 14], [x1 + 60, y - 22], [x1 + 120, y], [(x0 + x1) / 2 + 60, y + 16], [x0, y - 10]]; k.line(c ? p : p.slice(3), { w: 3.4, passes: 2, wob: 4, taper: .1 }); }
   for (const x of [1000, 1090]) { const b = x === 1000 ? 1 : .8; k.line([[x, 780], [x - 14, 640], [x - 60 * b, 520], [x - 150 * b, 420]], { w: 14 * b, passes: 2 }); for (let i = 0; i < 9; i++) { const t = i / 9, sx = x - 30 - t * 110 * b, sy = 580 - t * 150; k.line([[sx, sy], [sx - 60, sy - 24 - i * 2], [sx - 130 * b, sy - 14]], { w: 3, taper: .1 }); } }
   for (let i = 0; i < 26; i++) { const x = k.rnd(60, 1150), y = k.rnd(120, 700), s = k.rnd(8, 16), l = [[x, y], [x + s, y - s * .7], [x + s * 2, y], [x + s, y + s * .5]]; if (x > 380 && x < 830 && y > 350) continue; k.wash(l, [C.rust, C.coat, C.olive][i % 3], { a: .95, blur: 1.5 }); k.line(l, { w: 2, closed: true }); }
-  k.grass(80, 1130, 800, 110, { h: 66, lean: -1.1, spread: 26 }); pair(k, { lean: 46, scarf: 2, pack: .8 }, { look: 5, mood: 'shock', tilt: -.1 }); k.grass(150, 1080, 850, 70, { h: 50, lean: -1.2 }); return k;
+  k.grass(80, 1130, 800, 110, { h: 66, lean: -1.1, spread: 26 }); pair(k, { lean: 46, scarf: 2, pack: .8 }, { look: 5, mood: 'wow', gaze: [1.6, -.6], tilt: -.04 }); k.grass(150, 1080, 850, 70, { h: 50, lean: -1.2 }); return k;
 };
 SC['weather-sun'] = () => {
   const k = new Ink(1200, 900, { seed: 43 });
@@ -144,7 +144,7 @@ SC['weather-frost'] = () => {
   birch(k, 180, 760, 560, 72); birch(k, 1030, 750, 500, 62); birch(k, 1110, 730, 400, 44);
   for (let i = 0; i < 30; i++) { const x = k.rnd(80, 1120), y = k.rnd(730, 850), r = k.rnd(6, 12); for (let j = 0; j < 3; j++) { const t = j * 1.047 + .3; k.line([[x - Math.cos(t) * r, y - Math.sin(t) * r], [x + Math.cos(t) * r, y + Math.sin(t) * r]], { w: 1.8, color: '#4b6185', wob: .5 }); } }
   // 地底下的種子
-  k.grass(100, 1100, 800, 40, { h: 30, colors: [INK, '#4b6185'] }); k.wash(Ink.ell(630, 700, 210, 170), '#ffb84d', { a: .6, blur: 60, rag: .5, mode: 'screen' }); pair(k, { pack: .8, arm: 'hold', snow: true }, { snow: true });
+  k.grass(100, 1100, 800, 40, { h: 30, colors: [INK, '#4b6185'] }); k.wash(Ink.ell(630, 700, 210, 170), '#ffb84d', { a: .6, blur: 60, rag: .5, mode: 'screen' }); pair(k, { pack: .8, arm: 'hold', snow: true }, { snow: true, mood: 'wow', gaze: [0, -2] });
   k.at(645, 612, .3, () => { wlLogo(k, 178, { ring: false, cord: 10, bulb: '#ffc24a' }); k.line([[-64, 39], [-50, 74], [4, 95], [56, 74], [71, 39]], { w: 8 }); });
   return k;
 };
@@ -165,13 +165,13 @@ const door = (seed, fn) => () => { const k = new Ink(1200, 680, { seed }); fn(k)
 const leaving = (k, o, g = {}) => { k.at(400, 648, 1.02, () => traveler(k, { pack: .8, ...o })); k.at(g.x || 528, g.y || 656, .98, () => cat(k, { pose: 'stand', ...g })); };
 SC['door-rain'] = door(71, k => {
   k.wash([[0, -30], [1200, -30], [1200, 130], [0, 130]], '#66789a', { a: .8, blur: 24, rag: .9 }); doorway(k, { body: { ground: () => k.wash([[0, 600], [1200, 600], [1200, 690], [0, 690]], '#7f93b0', { a: .75, blur: 8, rag: .5 }) } });
-  leaving(k, { umbrella: true, arm: 'hold' }, { mood: 'flat', tilt: 0 }); for (const [x, y, r] of [[200, 654, 46], [720, 650, 60], [980, 662, 44]]) { k.oval(x, y, r, r * .2, { w: 2.2 }); k.oval(x, y, r * .5, r * .1, { w: 1.6 }); }
+  leaving(k, { umbrella: true, arm: 'hold' }, { gaze: [-1.6, -1.6], tilt: 0 }); for (const [x, y, r] of [[200, 654, 46], [720, 650, 60], [980, 662, 44]]) { k.oval(x, y, r, r * .2, { w: 2.2 }); k.oval(x, y, r * .5, r * .1, { w: 1.6 }); }
   for (let i = 0; i < 150; i++) { const x = k.rnd(0, 1200), y = k.rnd(0, 640), l = k.rnd(22, 54); if ((x > 320 && x < 580 && y > 230) || (y > 60 && y < 205)) continue; k.line([[x, y], [x - l * .22, y + l]], { w: k.rnd(1.2, 2.6), color: k.r() < .6 ? '#4b6185' : '#fdfcf9', a: .6, wob: .5, taper: .1 }); }
 });
 SC['door-wind'] = door(72, k => {
   k.wash([[0, -30], [1200, -30], [1200, 130], [0, 130]], '#a9bcd6', { a: .75, blur: 24, rag: .9 }); doorway(k, { body: { ground: () => k.wash([[0, 600], [1200, 600], [1200, 690], [0, 690]], '#c9a05a', { a: .6, blur: 8, rag: .5 }) } });
   for (const [x0, x1, y] of [[1180, 640, 56], [560, 60, 34], [1190, 860, 268], [300, 30, 330]]) k.line([[x1 + 50, y + 26], [x1 + 8, y + 20], [x1 + 4, y - 12], [x1 + 60, y - 16], [(x0 + x1) / 2 + 40, y + 12], [x0, y - 8]], { w: 3.4, passes: 2, wob: 3, taper: .1 });
-  leaving(k, { scarf: 2, lean: 30 }, { mood: 'shock', tilt: -.1 }); for (let i = 0; i < 40; i++) { const x = k.rnd(10, 1190), y = k.rnd(20, 670), s = k.rnd(7, 14), l = [[x, y], [x + s, y - s * .7], [x + s * 2, y], [x + s, y + s * .5]]; if ((x > 330 && x < 600 && y > 300) || (y > 105 && y < 212) || (x > 670 && x < 830 && y < 460 && y > 290)) continue; k.mask(l); k.wash(l, [C.rust, C.coat, C.olive][i % 3], { a: 1, blur: 1.2 }); k.line(l, { w: 2, closed: true }); }
+  leaving(k, { scarf: 2, lean: 30 }, { mood: 'wow', gaze: [1.6, -.6], tilt: -.04 }); for (let i = 0; i < 40; i++) { const x = k.rnd(10, 1190), y = k.rnd(20, 670), s = k.rnd(7, 14), l = [[x, y], [x + s, y - s * .7], [x + s * 2, y], [x + s, y + s * .5]]; if ((x > 330 && x < 600 && y > 300) || (y > 105 && y < 212) || (x > 670 && x < 830 && y < 460 && y > 290)) continue; k.mask(l); k.wash(l, [C.rust, C.coat, C.olive][i % 3], { a: 1, blur: 1.2 }); k.line(l, { w: 2, closed: true }); }
 });
 SC['door-sun'] = door(73, k => {
   k.wash([[0, -30], [1200, -30], [1200, 130], [0, 130]], '#ffd27a', { a: .8, blur: 24, rag: .9 }); k.mask(Ink.ell(1010, 66, 62, 62), '#fff0b8'); k.wash(Ink.ell(1010, 66, 62, 62), '#ff9a2b', { a: .9, blur: 6 }); for (let i = 0; i < 3; i++) k.oval(1010, 66, 62 + k.rnd(4), 62 + k.rnd(4), { w: 3, wob: 3 }); for (let i = 0; i < 17; i++) { const t = Math.PI * (.98 + i / 15), a = 78, b = 100 + k.rnd(0, 34); k.line([[1010 + Math.cos(t) * a, 66 + Math.sin(t) * a], [1010 + Math.cos(t) * b, 66 + Math.sin(t) * b]], { w: 3.6, taper: .15 }); }
@@ -185,6 +185,6 @@ SC['door-frost'] = door(74, k => {
   for (const [x0, x1] of [[50, 246], [266, 516], [536, 696], [816, 1076]]) k.wash([[x0, 252], [x1, 252], [x1, 586], [x0, 586]], '#ffb866', { a: .38, blur: 6, straight: true, mode: 'overlay' });
   for (const [y, x0, x1] of [[93, 10, 1190], [203, 10, 1190]]) { const p = [[x0, y]]; for (let x = x0; x <= x1; x += 59) p.push([x, y - k.rnd(8, 16)]); for (let x = x1; x >= x0; x -= 42) p.push([x, y + k.rnd(2, 12)]); k.mask(p); k.line(p, { w: 2, closed: true, a: .8 }); }
   for (const [x, y, w] of [[640, 546, 120], [900, 534, 140], [1060, 556, 90]]) { const p = [[x - w / 2, y + 12], [x - w * .3, y - 4], [x, y - 10], [x + w * .3, y - 4], [x + w / 2, y + 12], [x + w * .2, y + 7], [x - w * .2, y + 9]]; k.mask(p); k.line(p, { w: 1.6, closed: true, a: .7 }); }
-  leaving(k, { arm: 'hold', snow: true }, { snow: true }); k.at(466, 498, .24, () => { wlLogo(k, 178, { ring: false, cord: 10, bulb: '#ffc24a' }); });
+  leaving(k, { arm: 'hold', snow: true }, { snow: true, mood: 'wow', gaze: [0, -2] }); k.at(466, 498, .24, () => { wlLogo(k, 178, { ring: false, cord: 10, bulb: '#ffc24a' }); });
   for (let i = 0; i < 90; i++) { const r = k.rnd(1.6, 4.6); const y = k.rnd(212, 670); k.mask(Ink.ell(k.rnd(10, 1190), y, r, r, 7), '#ffffff'); }
 });
