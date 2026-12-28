@@ -41,6 +41,9 @@ SC['scene-night'] = () => {
   // 壁爐架小物
   k.at(690, 418, 1, () => { const b = [[-20, 0], [-24, -40], [0, -54], [24, -40], [20, 0]]; k.mask(b); k.wash(b, C.blue, { a: .8, blur: 3 }); k.line(b, { w: 3.4, closed: true, passes: 2 }); for (let i = -2; i < 3; i++) { k.line([[i * 4, -50], [i * 12, -86], [i * 20, -116 + Math.abs(i) * 10]], { w: 2.4 }); k.wash(Ink.ell(i * 20, -118 + Math.abs(i) * 10, 9, 12), C.olive, { a: .8, blur: 2 }); k.oval(i * 20, -118 + Math.abs(i) * 10, 8, 11, { w: 2 }); } });
   k.at(1000, 414, 1, () => { const b = [[-40, 0], [-40, -70], [40, -70], [40, 0]]; k.box(b); k.wash(b, C.coat, { a: .6, blur: 3, straight: true }); k.line([...b, b[0]], { w: 4, straight: true, passes: 2 }); k.oval(0, -36, 26, 26, { w: 3 }); k.line([[0, -36], [-2, -56]], { w: 3 }); k.line([[0, -36], [-10, -48]], { w: 3 }); });
+  k.at(850, 416, .82, () => pourOver(k));
+  // 白光的吊燈
+  k.wash(Ink.ell(580, 300, 150, 150), '#ffd98a', { a: .5, blur: 50, rag: .5 }); k.at(580, 190, .62, () => wlLogo(k, 178, { ring: false, cord: 260, bulb: '#ffb938' })); k.at(580, 190, .62, () => k.line([[-64, 39], [-50, 74], [4, 95], [56, 74], [71, 39], [4, 24], [-62, 39]], { w: 5 }));
   // 沉重的行李與旅人
   k.at(140, 960, 1.05, () => { suitcase(k, 170, 104, C.blue); k.at(6, -108, 1, () => suitcase(k, 134, 76, C.rust, { tag: false }), { rot: -.04 }); });
   k.at(440, 985, 1.42, () => traveler(k, { pack: 1.35, lean: 26 })); k.at(600, 1002, 1.15, () => goose(k));
@@ -52,7 +55,8 @@ SC['scene-hearth'] = () => {
   const k = new Ink(1200, 1100, { seed: 23 });
   k.wash([[40, 1000], [40, 420], [240, 100], [620, 50], [980, 110], [1160, 440], [1160, 1000]], '#f2b75a', { a: .34, blur: 60, rag: 1 }); floor(k, 930);
   k.at(600, 930, 1.45, () => { fireplace(k, 400, 400); logs(k, 400); });
-  k.at(150, 1040, 1.5, () => goose(k, { look: -4 })); 
+  k.at(420, 208, 1.15, () => pourOver(k)); k.at(600, 206, 1.05, () => mug(k)); k.at(770, 206, 1.1, () => beanBag(k));
+  k.at(150, 1040, 1.5, () => goose(k, { look: -4 })); k.at(330, 1006, 1.35, () => mug(k)); 
   k.at(1060, 1030, 1.05, () => { suitcase(k, 150, 96, C.blue); }); boot(k, 930, 1046); boot(k, 965, 1056);
   return k;
 };
@@ -79,7 +83,7 @@ SC['scene-satchel'] = () => {
     const inn = Ink.ell(0, -300, 178, 46); k.mask(inn, '#f7dda6'); k.wash(inn, '#3a2620', { a: .9, blur: 14, rag: .3 }); k.wash(Ink.ell(0, -290, 90, 20), C.amber, { a: .5, blur: 16 });
     const b = [[-184, -304], [-100, -268], [0, -258], [104, -268], [186, -304], [226, -180], [214, -40], [120, 6], [0, 12], [-126, 6], [-216, -40], [-228, -180]]; k.mask(b); k.wash(b, C.pack, { a: .95, blur: 8 }); k.wash([[-222, -130], [-90, -110], [-60, 0], [-206, -20]], C.packD, { a: .55, blur: 20 }); k.wash([[60, -240], [200, -260], [216, -60], [120, -20]], '#c98a4a', { a: .5, blur: 26 });
     k.line(b, { w: 7, closed: true, passes: 2, wob: 4 }); k.oval(0, -300, 182, 46, { w: 4 });
-    const pk = [[-110, -170], [110, -174], [122, -50], [0, -34], [-120, -46]]; k.mask(pk); k.wash(pk, C.coat, { a: .8, blur: 6 }); k.line(pk, { w: 5, closed: true, passes: 2 }); k.line([[-114, -138], [0, -122], [114, -142]], { w: 3.6 }); k.oval(0, -124, 11, 11, { w: 4 }); k.hatch(-206, -160, -200, -40, 12, 44, 12, { w: 2.4 }); k.hatch(150, -70, 200, -180, 9, 26, 22, { w: 2.2 });
+    const pk = [[-110, -170], [110, -174], [122, -50], [0, -34], [-120, -46]]; k.mask(pk); k.wash(pk, C.coat, { a: .8, blur: 6 }); k.line(pk, { w: 5, closed: true, passes: 2 }); k.line([[-114, -138], [0, -122], [114, -142]], { w: 3.6 }); k.at(0, -84, 1, () => wlLogo(k, 34)); k.hatch(-206, -160, -200, -40, 12, 44, 12, { w: 2.4 }); k.hatch(150, -70, 200, -180, 9, 26, 22, { w: 2.2 });
     for (const s of [-1, 1]) { k.line([[s * 150, -280], [s * 156, -140], [s * 146, -20]], { w: 9 }); k.oval(s * 154, -160, 16, 14, { w: 4 }); }
   });
   k.at(990, 1010, 1.75, () => goose(k), { flip: true }); k.at(196, 1010, 1, () => traveler(k, { pack: 0, arm: 'out' }));
@@ -90,7 +94,10 @@ SC['scene-satchel'] = () => {
 const seed = (n, fn) => SC['seed-' + n] = () => { const k = new Ink(300, 340, { paper: false, seed: 60 + n }); k.at(150, 180, 1, () => fn(k)); return k; };
 const fill = (k, p, c, o) => { k.mask(p); k.wash(p, c, { a: 1, blur: 4, rag: .3, ...o }); };
 seed(1, k => { const b = [[0, -112], [50, -30], [62, 40], [30, 96], [-10, 104], [-52, 66], [-58, 6], [-34, -58]]; fill(k, b, C.coat); k.wash([[-54, 0], [-20, -40], [-14, 90], [-50, 60]], C.coatD, { a: .6, blur: 8 }); k.line(b, { w: 7, closed: true, passes: 2, wob: 3 }); for (const x of [-26, 0, 26]) k.line([[x * .3, -88], [x * 1.1, 10], [x * .8, 84]], { w: 6 }); });
-seed(2, k => { const b = [[-50, -20], [52, -22], [48, 50], [4, 112], [-42, 52]]; fill(k, b, '#b9743a'); k.wash([[-46, -10], [-14, -10], [-10, 90], [-40, 50]], C.packD, { a: .6, blur: 8 }); k.line(b, { w: 6.5, closed: true, passes: 2, wob: 3 }); const h = [[-68, -14], [-58, -58], [0, -80], [60, -58], [70, -16], [0, -4]]; fill(k, h, C.olive); k.line(h, { w: 6.5, closed: true, passes: 2 }); for (let i = 0; i < 4; i++) k.scribble(-54 + i * 3, -58 + i * 14, 108 - i * 5, 11, 7, { w: 2.6 }); k.line([[0, -78], [6, -98], [18, -112]], { w: 8 }); });
+seed(2, k => { // 咖啡豆
+  const b = [[8, -100], [54, -62], [66, 6], [44, 72], [-6, 100], [-52, 64], [-66, -4], [-44, -70]]; fill(k, b, '#8a5230'); k.wash([[-60, 0], [-34, -60], [-20, 40], [-10, 92], [-50, 60]], C.packD, { a: .7, blur: 10 }); k.line(b, { w: 7, closed: true, passes: 2, wob: 3 });
+  k.line([[10, -94], [-14, -52], [12, -6], [-14, 44], [-2, 92]], { w: 10 }); k.line([[22, -84], [0, -50], [26, -6], [0, 44], [10, 84]], { w: 3 }); k.hatch(36, -40, 40, 50, 6, 14, 6, { w: 2.6 });
+});
 seed(3, k => { const b = [[-30, 34], [6, 22], [30, 52], [20, 92], [-14, 102], [-40, 76]]; const w = [[4, 26], [-20, -40], [10, -112], [58, -130], [74, -90], [58, -20], [26, 44]]; fill(k, w, '#d98a5a'); k.wash([[0, 0], [10, -100], [40, -110], [20, 20]], C.rust, { a: .45, blur: 10 }); k.line(w, { w: 5.5, closed: true, passes: 2, wob: 3 }); for (let i = 0; i < 6; i++) k.line([[14, 20], [6 + i * 9, -40], [8 + i * 12, -104 + i * 8]], { w: 2.4 }); fill(k, b, C.rust); k.line(b, { w: 6.5, closed: true, passes: 2 }); k.hatch(-26, 50, -18, 90, 5, 26, 6, { w: 3 }); });
 SC['sprout'] = () => { const k = new Ink(160, 180, { paper: false, seed: 91 }); k.line([[80, 168], [78, 120], [82, 78]], { w: 9, color: '#4f6b2c' }); for (const s of [-1, 1]) { const l = [[82, 80], [80 + s * 24, 34], [80 + s * 66, 22], [80 + s * 62, 58], [80 + s * 30, 82]]; fill(k, l, '#86a33f'); k.line(l, { w: 5, closed: true, passes: 2 }); k.line([[82, 80], [80 + s * 54, 36]], { w: 3 }); } k.line([[44, 168], [80, 162], [120, 169]], { w: 5 }); return k; };
 
@@ -128,7 +135,7 @@ SC['weather-sun'] = () => {
   for (let i = 0; i < 46; i++) { const t = k.rnd(0, 6.28), r = Math.sqrt(k.r()); k.scribble(265 + Math.cos(t) * 180 * r, 300 + Math.sin(t) * 140 * r, 44, 26, 2, { w: k.rnd(1.6, 4) }); }
   k.wash(Ink.ell(330, 812, 250, 34), '#6b5a3a', { a: .5, blur: 12, rag: .8 });
   for (const p of [[[760, 800], [830, 826], [880, 812], [960, 846]], [[830, 826], [820, 858]], [[1000, 780], [1040, 806], [1110, 800]], [[880, 812], [930, 790]]]) k.line(p, { w: 3.4, taper: .1 });
-  k.grass(130, 480, 800, 40, { h: 44 }); k.grass(900, 1120, 780, 14, { h: 26 }); pair(k, { pack: .8, arm: 'out' }, { look: 4 }); return k;
+  k.grass(130, 480, 800, 40, { h: 44 }); k.grass(900, 1120, 780, 14, { h: 26 }); pair(k, { pack: .8, arm: 'out' }, { look: 4 }); k.at(663, 598, 1.3, () => iced(k)); return k;
 };
 SC['weather-frost'] = () => {
   const k = new Ink(1200, 900, { seed: 44 });
@@ -140,7 +147,7 @@ SC['weather-frost'] = () => {
   for (let i = 0; i < 30; i++) { const x = k.rnd(80, 1120), y = k.rnd(730, 850), r = k.rnd(6, 12); for (let j = 0; j < 3; j++) { const t = j * 1.047 + .3; k.line([[x - Math.cos(t) * r, y - Math.sin(t) * r], [x + Math.cos(t) * r, y + Math.sin(t) * r]], { w: 1.8, color: '#4b6185', wob: .5 }); } }
   // 地底下的種子
   k.grass(100, 1100, 800, 40, { h: 30, colors: [INK, '#4b6185'] }); k.wash(Ink.ell(630, 700, 210, 170), '#ffb84d', { a: .6, blur: 60, rag: .5, mode: 'screen' }); pair(k, { pack: .8, arm: 'hold', snow: true }, {});
-  k.at(646, 598, 1, () => { k.line([[0, -34], [0, -22]], { w: 3 }); k.line([[-16, -22], [0, -36], [16, -22]], { w: 3 }); const b = [[-18, -20], [18, -20], [22, 26], [-22, 26]]; k.box(b, '#ffe9a8'); k.wash(b, C.amber, { a: .9, blur: 3 }); k.line([...b, b[0]], { w: 4, straight: true, passes: 2 }); k.line([[0, 18], [-6, 4], [0, -10], [6, 4], [0, 18]], { w: 2.4, color: C.rust }); });
+  k.at(645, 612, .3, () => { wlLogo(k, 178, { ring: false, cord: 10, bulb: '#ffc24a' }); k.line([[-64, 39], [-50, 74], [4, 95], [56, 74], [71, 39]], { w: 8 }); });
   return k;
 };
 /* 5 機長廣播 */
@@ -150,6 +157,6 @@ SC['scene-captain'] = () => {
   k.at(890, 250, 1.35, () => plane(k), { rot: -.14 }); k.line([[730, 282], [600, 320], [470, 316], [380, 260], [440, 200], [500, 262], [420, 350], [250, 390], [90, 380]], { w: 2.6, a: .7, taper: .1 });
   k.at(500, 1090, 4.3, () => goose(k, { cap: true, mic: true, legs: false }));
   const cl = (x, y, s) => k.at(x, y, s, () => { const c = [[-190, 40], [-170, -20], [-100, -30], [-70, -90], [10, -96], [50, -50], [120, -56], [150, -6], [200, 6], [190, 46], [0, 60]]; k.mask(c); k.wash([[-180, 40], [-60, 0], [80, 10], [190, 40], [0, 58]], C.blue, { a: .55, blur: 16, rag: .8 }); k.line(c.slice(0, 10), { w: 4, passes: 2, wob: 5 }); k.scribble(-120, 24, 220, 20, 6, { w: 2 }); });
-  cl(230, 930, 1.3); cl(900, 950, 1.5); cl(560, 975, 1.2); cl(1040, 560, .5);
+  cl(230, 930, 1.3); k.at(930, 830, 2.1, () => mug(k)); cl(900, 950, 1.5); cl(560, 975, 1.2); cl(1040, 560, .5);
   return k;
 };

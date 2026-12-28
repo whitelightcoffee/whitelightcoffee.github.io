@@ -133,5 +133,5 @@
   }));
 
   // 先把後面的圖抓好，翻頁才不會空白
-  addEventListener('load', () => { for (const s of ['scene-hearth', 'flames', 'scene-satchel', 'scene-captain', 'sprout']) new Image().src = `assets/${s}.webp`; });
+  addEventListener('load', () => { for (const s of ['scene-hearth', 'flames', 'scene-satchel', 'scene-captain', 'sprout', 'logo']) new Image().src = `assets/${s}.webp`; });
 }

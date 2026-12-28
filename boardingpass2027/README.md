@@ -19,4 +19,5 @@
 ## 插圖與字型
 
 - 插圖由 `tools/` 裡的程式畫出，角色與場景皆為原創。修改 `tools/scenes.js` 後執行 `node tools/bake.js` 重新輸出（需要 playwright）；也可以直接用同名的圖換掉 `assets/` 裡的檔案。
+- 白光咖啡的吊燈標誌取自白光網站的 `icon-512.png`（`tools/logo-source.png`），`assets/logo.webp` 是去背後的登機章。
 - 手寫字改作自「辰宇落雁體」，內文字改作自「芫荽 Iansui」，皆為 SIL OFL 1.1 授權，見 `fonts/LICENSE.txt`。字型已切成小塊，只會下載用得到的字。改文案不需要重新產生字型。
