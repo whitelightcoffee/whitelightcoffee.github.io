@@ -4,7 +4,7 @@ const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload
 async function drawPass({ nick, bags, seeds, weather, broadcast }) {
   const W = 1080, M = 88, IW = W - M * 2, INK = '#1b1d26', SOFT = '#5d606b', RUST = '#a8401f', PAPER = '#fdfcf9';
   const HAND = "'Journey Hand','Journey Text','Kaiti TC',cursive", TEXT = "'Journey Text','PingFang TC','Microsoft JhengHei',sans-serif";
-  const everything = [nick, ...bags, ...seeds, ...Object.values(weather), broadcast, CLOSING, 'FLIGHT 2027｜旅人：已化為養分隨身攜帶的三顆種子旅途天氣與指引〈〉特質一月微行動機長廣播暫代文案'].join('');
+  const everything = [nick, ...bags, ...seeds, ...Object.values(weather), broadcast, CLOSING, 'FLIGHT 2027｜旅人：已化為養分隨身攜帶的三顆種子旅途天氣與指引〈〉特質機長廣播暫代文案'].join('');
   // 字型是切塊的，畫布不會自己等，要先載好
   await Promise.all(["40px 'Journey Hand'", "40px 'Journey Text'"].map(f => document.fonts.load(f, everything).catch(() => {})));
   const [sky, sprout, captain] = await Promise.all([`assets/weather-${weather.id}.webp`, 'assets/sprout.webp', 'assets/scene-captain.webp'].map(loadImg));
@@ -56,8 +56,7 @@ async function drawPass({ nick, bags, seeds, weather, broadcast }) {
   label('旅途天氣與指引');
   para(`〈${weather.name}〉`, { size: 64, lh: 1.45, font: HAND, bold: 1.8, x: M - 26 }); y += 6;
   para(weather.traitShort, { size: 34, lh: 1.55 }); y += 14;
-  label('2027 指引'); para(weather.guide); y += 14;
-  label('一月微行動'); para(weather.action);
+  label('2027 指引'); para(weather.guide);
   // 5 機長廣播
   y += 36; const by = y, bx = M - 20, bw = IW + 40, tx = M + 206, tw = IW - 216;
   const measure = () => { g.font = `40px ${HAND}`; return wrap(broadcast, tw).length * 40 * 1.55; };
