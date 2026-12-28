@@ -73,7 +73,7 @@
       scrollTo({ top: 0, behavior: 'smooth' }); await wait(450);
       for (const s of seedEls) {
         s.classList.add('lit'); await wait(650);
-        const a = s.parentNode.getBoundingClientRect(), r = s.getBoundingClientRect(), dx = a.left + a.width * .5 - (r.left + r.width / 2), dy = a.top + a.height * .635 - (r.top + r.height / 2);
+        const a = s.parentNode.getBoundingClientRect(), r = s.getBoundingClientRect(), dx = a.left + a.width * .5 - (r.left + r.width / 2), dy = a.top + a.height * .58 - (r.top + r.height / 2);
         await s.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px,${dy * .2 - 30}px) rotate(20deg)`, offset: .4 }, { transform: `translate(${dx}px,${dy}px) rotate(50deg) scale(.3)`, opacity: 1, offset: .92 }, { transform: `translate(${dx}px,${dy + 8}px) scale(.2)`, opacity: 0 }], { duration: 1000, easing: 'ease-in', fill: 'forwards' }).finished;
       }
       await wait(500);

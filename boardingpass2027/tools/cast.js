@@ -1,13 +1,13 @@
 /* 角色與道具（原創）：黃外套旅人、同行的大雁 */
 const C = { coat: '#e0a02c', coatD: '#a86a1c', rust: '#b5482a', pack: '#8a6242', packD: '#5b4030', blue: '#7d93b0', indigo: '#33415f', grey: '#8d92a0', skin: '#e9b08c', beak: '#e07f2a', olive: '#8b8a45', amber: '#f0a63c', ember: '#e2622a' };
 
-/* 白光咖啡的吊燈標誌：照 icon-512.png 描的比例，(0,0) 是圓心，r 是外圈半徑。標誌不加手繪抖動，保持原樣 */
+/* 白光咖啡的標誌，路徑來自 LOGO 原檔。(0,0) 是圓心，r 是外圈半徑；標誌不加手繪抖動，保持原樣 */
+function wlPath(k, d, x, y, s, color, rot = 0) { const g = k.g, m = k.m; g.save(); g.setTransform(...m); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.fillStyle = color; g.fill(new Path2D(d), 'evenodd'); g.restore(); }
 function wlLogo(k, r, { color = INK, bulb = color, ring = true, cord = 0 } = {}) {
-  const s = r / 178, g = k.g, m = k.m; g.save(); g.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); g.scale(s, s); g.fillStyle = g.strokeStyle = color;
-  if (ring) { g.lineWidth = 13; g.beginPath(); g.arc(0, 0, 171.5, 0, 7); g.stroke(); }
-  g.fillRect(-4.5, (ring ? -172 : -124) - cord, 8, (ring ? 56 : 8) + cord);
-  g.beginPath(); g.moveTo(-1, -124); g.lineTo(3, -120); g.lineTo(24, -75); g.quadraticCurveTo(62, -66, 80, -44); g.quadraticCurveTo(92, -20, 104, 39); g.quadraticCurveTo(2, -7, -99, 39); g.quadraticCurveTo(-88, -22, -72, -48); g.quadraticCurveTo(-52, -68, -20, -75); g.lineTo(-5, -108); g.lineTo(-5, -120); g.fill();
-  g.fillStyle = bulb; g.beginPath(); g.moveTo(-64, 39); g.quadraticCurveTo(4, 18, 71, 39); g.bezierCurveTo(58, 74, 34, 94, 4, 94); g.bezierCurveTo(-26, 94, -54, 74, -64, 39); g.fill(); g.restore();
+  const s = r / (WL.ring + 1.05), g = k.g; g.save(); g.setTransform(...k.m); g.scale(s, s); g.strokeStyle = color; g.lineWidth = 2.1; g.lineCap = 'round';
+  if (ring) { g.beginPath(); g.arc(0, 0, WL.ring, 0, 7); g.stroke(); }
+  g.beginPath(); g.moveTo(0, (ring ? WL.cordTop : -20) - cord); g.lineTo(0, WL.cordBottom); g.stroke(); g.restore();
+  for (const [d, c] of [[WL.neck, color], [WL.shade, color], [WL.bulb, bulb]]) wlPath(k, d, 0, 0, s, c);
 }
 const badge = (k, x, y, r, { bg = PAPER, color = INK } = {}) => k.at(x, y, 1, () => { k.mask(Ink.ell(0, 0, r * 1.18, r * 1.18, 16), bg); k.line(Ink.ell(0, 0, r * 1.18, r * 1.18), { w: 1.6, closed: true, wob: .6 }); wlLogo(k, r, { color }); });
 
