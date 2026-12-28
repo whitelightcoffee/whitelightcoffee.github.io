@@ -4,7 +4,6 @@ from fontTools.ttLib import TTFont
 from fontTools import subset
 out=sys.argv[1]; textdir=sys.argv[2]
 os.makedirs(out,exist_ok=True)
-for f in glob.glob(out+'/*.woff2'): os.remove(f)
 static=set(map(chr,range(32,127)))|set('，。、？！：；「」『』（）〈〉《》｜／—…～·－')
 for f in glob.glob(textdir+'/js/*.js')+glob.glob(textdir+'/index.html'): static|=set(open(f,encoding='utf8').read())
 static={ord(c) for c in static if ord(c)>=32}

@@ -35,3 +35,33 @@ function tray(k) {
 }
 /* 黑色折疊高腳椅（背面） */
 function stool(k, h = 170) { const b = [[-44, -h], [-38, -h - 12], [38, -h - 12], [44, -h], [42, -h + 34], [-42, -h + 34]]; for (const s of [-1, 1]) { k.line([[s * 40, -h + 20], [s * 46, -40], [s * 52, 0]], { w: 6 }); k.line([[s * 36, -h + 74], [s * -30, 0]], { w: 4 }); } k.mask(b, '#2b2c34'); k.line(b, { w: 4, closed: true, passes: 2 }); k.line([[-30, -h - 3], [30, -h - 3]], { w: 2.4, color: '#8d92a0' }); k.line([[-40, -h + 74], [40, -h + 74]], { w: 11 }); }
+/* 門口的灌木 */
+function bush(k, x, y, w, h, col = '#5f7f3a') { const p = Array.from({ length: 11 }, (_, i) => { const t = Math.PI + i / 10 * Math.PI; return [x + Math.cos(t) * w / 2 * k.rnd(.86, 1.1), y + Math.sin(t) * h * k.rnd(.8, 1.1)]; }); k.mask(p); k.wash(p, col, { a: .85, blur: 7, rag: .8 }); k.wash([[x - w * .4, y], [x, y - h * .5], [x + w * .4, y]], '#33501f', { a: .5, blur: 8, rag: .8 }); for (let i = 0; i < w * h / 420; i++) { const t = k.rnd(Math.PI, 6.283), r = Math.sqrt(k.r()) * .9; k.scribble(x + Math.cos(t) * w / 2 * r - 9, y + Math.sin(t) * h * r, 20, 11, 1.5, { w: k.rnd(1.2, 2.6) }); } }
+/* 垂掛的方形燈箱招牌 */
+function lightbox(k) { const b = [[-62, -66], [62, -68], [64, 66], [-61, 68]]; k.box(b, '#fff8e2'); k.line([...b, b[0]], { w: 3.6, passes: 2, straight: true }); k.at(0, -32, 1, () => wlLogo(k, 20)); wlPath(k, WL.bai, 0, 9, .56, INK); wlPath(k, WL.guang, 0, 40, .56, INK); }
+
+/* 白光店門口 1200x680，weather 決定天色與前景 */
+function doorway(k, { glow = '#f9d58c', deep = false, body } = {}) {
+  // 牆與石板簷
+  const slab = (y0, y1, n) => { const b = [[14, y0], [1186, y0], [1186, y1], [14, y1]]; k.box(b); k.wash(b, '#c9b8ad', { a: .55, blur: 4, straight: true }); k.line([...b, b[0]], { w: 3.6, passes: 2, straight: true }); for (let i = 1; i < n; i++) k.line([[14 + i * 1172 / n, y0], [14 + i * 1172 / n + 3, y1]], { w: 2 }); };
+  const wall = [[26, 232], [1174, 232], [1174, 596], [26, 596]]; k.box(wall); k.wash(wall, '#cdbcb0', { a: .6, blur: 5, straight: true });
+  slab(92, 122, 7);
+  const S = [[26, 122], [1174, 122], [1170, 202], [30, 202]]; k.box(S, '#fbfaf4'); k.wash([[30, 180], [1170, 178], [1170, 200], [30, 200]], C.blue, { a: .25, blur: 6 }); k.line([...S, S[0]], { w: 5, passes: 2, straight: true });
+  for (const x of [330, 870]) { for (const d of [-190, 190]) k.at(x + d, 162, 1, () => wlLogo(k, 25)); wlPath(k, WL.bai, x - 120, 162, 1.05, INK); wlPath(k, WL.whiteLight, x, 164, 1.7, INK, -Math.PI / 2); wlPath(k, WL.guang, x + 120, 162, 1.05, INK); }
+  slab(202, 232, 6);
+  // 玻璃窗
+  const pane = (x0, x1, warm) => { const b = [[x0, 246], [x1, 246], [x1, 590], [x0, 590]]; k.box(b, warm ? '#fff1cf' : '#eef3f3'); k.wash(b, warm ? glow : '#a9c4c4', { a: deep ? .95 : .7, blur: 12, straight: true }); if (warm) k.wash(Ink.ell((x0 + x1) / 2, 400, (x1 - x0) * .4, 90), '#fff6d8', { a: .9, blur: 30, mode: 'screen' }); };
+  const frame = (x0, x1) => { k.line([[x0, 246], [x1, 246], [x1, 590], [x0, 590], [x0, 246]], { w: 9, passes: 2, straight: true, color: '#40332f' }); k.line([[x0, 306], [x1, 306]], { w: 6, straight: true, color: '#40332f' }); };
+  pane(44, 250, false); frame(44, 250); for (let i = 0; i < 4; i++) k.line([[80 + i * 36, 480 - i * 30], [120 + i * 36, 400 - i * 30]], { w: 1.8, a: .4 });
+  pane(262, 520, true); frame(262, 520); k.line([[391, 306], [391, 590]], { w: 11, straight: true, color: '#40332f' }); for (const s of [-1, 1]) { k.line([[391 + s * 14, 400], [391 + s * 26, 404], [391 + s * 26, 470], [391 + s * 14, 474]], { w: 4, color: '#8d92a0' }); }
+  for (const [x0, x1, l] of [[532, 700, [590, 654]], [812, 1080, [880, 948, 1016]]]) { pane(x0, x1, true); for (const x of l) k.at(x, 350, .34, () => pendant(k, 160)); k.line([[x0 + 10, 500], [x1 - 10, 498]], { w: 5, color: C.pack }); for (let i = 0; i < 3; i++) k.at(x0 + 36 + i * (x1 - x0 - 60) / 2.4, 500, .6, () => i === 1 ? plant(k, 5) : bag(k)); frame(x0, x1); }
+  for (const [x0, x1] of [[704, 808], [1086, 1168]]) { const b = [[x0, 234], [x1, 234], [x1, 594], [x0, 594]]; k.box(b); k.wash(b, '#c9b8ad', { a: .6, blur: 4, straight: true }); k.line([...b, b[0]], { w: 3.6, passes: 2, straight: true }); const m = (x0 + x1) / 2, l = [[m - 15, 246], [m + 15, 246], [m + 15, 306], [m - 15, 306]]; k.box(l, '#ffe7a6'); k.wash(l, C.coat, { a: .7, blur: 3, straight: true }); k.line([...l, l[0]], { w: 3, straight: true }); }
+  k.at(756, 384, 1, () => lightbox(k));
+  // 地面
+  const G = [[0, 594], [1200, 594], [1200, 680], [0, 680]]; k.box(G); body?.ground?.();
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 24; i++) { const x = i * 52 + (r % 2) * 26 + k.rnd(4), y = 610 + r * 18; if (k.r() < .62) k.line([[x, y], [x + 24, y + k.rnd(1.5)], [x + 46, y]], { w: k.rnd(1, 2.2), a: .5 }); }
+  // 植栽
+  bush(k, 640, 602, 170, 62); bush(k, 900, 602, 190, 74, '#6d8f45'); bush(k, 1060, 604, 130, 54); bush(k, 786, 606, 110, 104);
+  k.at(570, 606, 1, () => fig(k, 250)); k.at(1140, 606, 1, () => fig(k, 270)); for (const [x, s] of [[74, 1.5], [130, 1.2], [184, 1.6], [236, 1.1]]) k.at(x, 604, s, () => plant(k, 6));
+  for (let i = 0; i < 12; i++) { const x = k.rnd(840, 1100), y = k.rnd(566, 598); k.mask(Ink.ell(x, y, 5, 4.4, 7), '#d9607a'); k.oval(x, y, 5, 4.4, { w: 1.4 }); }
+}

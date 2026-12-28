@@ -7,7 +7,7 @@ async function drawPass({ nick, bags, seeds, weather, broadcast }) {
   const everything = [nick, ...bags, ...seeds, ...Object.values(weather), broadcast, CAPTAIN, CLOSING, 'FLIGHT 2027｜旅人：已化為養分隨身攜帶的三顆種子旅途天氣與指引〈〉特質機長廣播'].join('');
   // 字型是切塊的，畫布不會自己等，要先載好
   await Promise.all(["40px 'Journey Hand'", "40px 'Journey Text'"].map(f => document.fonts.load(f, everything).catch(() => {})));
-  const [sky, sprout, captain, logo] = await Promise.all([`assets/weather-${weather.id}.webp`, 'assets/sprout.webp', 'assets/scene-captain.webp', 'assets/logo.webp'].map(loadImg));
+  const [sky, sprout, captain, logo] = await Promise.all([`assets/door-${weather.id}.webp`, 'assets/sprout.webp', 'assets/scene-captain.webp', 'assets/logo.webp'].map(loadImg));
 
   const c = document.createElement('canvas'); c.width = W; c.height = 4200;
   const g = c.getContext('2d'); g.fillStyle = PAPER; g.fillRect(0, 0, W, c.height); g.textBaseline = 'alphabetic';
@@ -41,7 +41,7 @@ async function drawPass({ nick, bags, seeds, weather, broadcast }) {
   let ns = 46; const who = '旅人：' + nick; do g.font = `${ns}px ${HAND}`; while (g.measureText(who).width > 440 && (ns -= 2) > 24);
   put(who, W - M + 14 - g.measureText(who).width, 115, 1.3);
   g.globalAlpha = .6; g.fillRect(516, 72, 2, 52); g.globalAlpha = 1;
-  const iw = W - 68, ih = 500, sh = 1200 * ih / iw; g.drawImage(sky, 0, 900 - sh - 38, 1200, sh, 34, 162, iw, ih); { const f = g.createLinearGradient(0, 102 + ih, 0, 162 + ih); f.addColorStop(0, 'rgba(253,252,249,0)'); f.addColorStop(1, PAPER); g.fillStyle = f; g.fillRect(34, 102 + ih, iw, 62); } y = 162 + ih + 16;
+  const iw = W - 68, ih = Math.round(iw * 680 / 1200); g.drawImage(sky, 34, 162, iw, ih); { const f = g.createLinearGradient(0, 102 + ih, 0, 162 + ih); f.addColorStop(0, 'rgba(253,252,249,0)'); f.addColorStop(1, PAPER); g.fillStyle = f; g.fillRect(34, 102 + ih, iw, 62); } y = 162 + ih + 16;
 
   // 2 已化為養分
   label('已化為養分'); y += 4;
@@ -61,7 +61,7 @@ async function drawPass({ nick, bags, seeds, weather, broadcast }) {
   y += 36; const by = y, bx = M - 20, bw = IW + 40, tx = M + 206, tw = IW - 216;
   const measure = () => { g.font = `46px ${HAND}`; return wrap(broadcast, tw).length * 46 * 1.55; };
   const bh = Math.max(250, 26 + 42 + measure() + 34);
-  g.fillStyle = '#fbeccb'; g.fillRect(bx, by, bw, bh); g.save(); g.beginPath(); g.rect(bx, by, 206, bh); g.clip(); const ch = bh, cw = 206, cs = 600; g.globalCompositeOperation = 'multiply'; const srcH = 640, srcW = srcH * cw / ch; g.drawImage(captain, 700 - srcW / 2, 200, srcW, srcH, bx, by, cw, ch); g.restore();
+  g.fillStyle = '#fbeccb'; g.fillRect(bx, by, bw, bh); g.save(); g.beginPath(); g.rect(bx, by, 206, bh); g.clip(); const ch = bh, cw = 206; g.globalCompositeOperation = 'multiply'; const srcW = 400, srcH = srcW * ch / cw; g.drawImage(captain, 562 - srcW / 2, 800 - srcH, srcW, srcH, bx, by, cw, ch); g.restore();
   inkLine([[bx, by], [bx + bw / 2, by], [bx + bw, by], [bx + bw, by + bh], [bx + bw / 2, by + bh], [bx, by + bh], [bx, by]], 4);
   y = by + 26; para('機長廣播｜' + CAPTAIN, { size: 28, lh: 1.5, color: RUST, x: tx, w: tw }); para(broadcast, { size: 46, lh: 1.55, font: HAND, bold: .8, x: tx, w: tw });
   y = by + bh + 34;

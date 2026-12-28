@@ -87,14 +87,14 @@
     b.append(Object.assign(new Image(), { src: `assets/weather-${w.id}.webp`, alt: '' }), Object.assign(document.createElement('span'), { textContent: w.name }));
     b.addEventListener('click', once(async () => {
       trip.weather = w; b.classList.add('picked'); $('#cards').classList.add('done');
-      $('#t-img').src = `assets/weather-${w.id}.webp`; $('#t-img').alt = `旅人和大雁走在${w.name}裡`; $('#t-name').textContent = w.name; $('#t-trait').textContent = w.trait; $('#t-guide').textContent = w.guide;
+      $('#t-img').src = `assets/weather-${w.id}.webp`; $('#t-img').alt = `旅人和賓士貓走在${w.name}裡`; $('#t-name').textContent = w.name; $('#t-trait').textContent = w.trait; $('#t-guide').textContent = w.guide;
       await wait(calm ? 0 : 550); await turnTo('#p-trait'); b.classList.remove('picked'); $('#cards').classList.remove('done');
     }));
     $('#cards').append(b);
   }
   $('#repick').addEventListener('click', once(() => turnTo('#p-sky')));
 
-  // 彩蛋：隨機抽一張機長廣播，同時在背後畫登機證
+  // 彩蛋：玩家自己抽一張機長廣播，翻牌後在背後畫登機證
   let drawing;
   const paint = async () => {
     const c = await drawPass(trip), url = c.toDataURL('image/jpeg', .93), w = trip.weather;
@@ -102,11 +102,44 @@
     $('#pass').src = url;
     $('#pass').alt = `FLIGHT 2027，旅人：${trip.nick}。已化為養分：${trip.bags.join('、')}。三顆種子：${trip.seeds.join('、')}。旅途天氣：${w.name}。${w.traitShort}2027 指引：${w.guide}機長廣播（${CAPTAIN}）：${trip.broadcast}${CLOSING}`;
   };
-  $('#to-radio').addEventListener('click', once(async () => {
-    trip.broadcast = BROADCASTS[Math.floor(Math.random() * BROADCASTS.length)];
-    $('#r-text').textContent = trip.broadcast; $('#r-by').textContent = CAPTAIN;
-    drawing = paint(); drawing.catch(() => {}); await turnTo('#p-radio');
-  }));
+  for (const e of $$('.by')) e.textContent = CAPTAIN;
+  $('#r-count').textContent = BROADCASTS.length;
+  function layDeck() { // 每次都重新洗牌，牌面朝下
+    const order = BROADCASTS.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const deck = $('#deck'); deck.className = 'deck stacked'; $('#pick').hidden = false; $('#drawn').hidden = true;
+    deck.replaceChildren(...order.map((which, n) => {
+      const b = document.createElement('button'); b.setAttribute('aria-label', `第 ${n + 1} 張`); b.append(Object.assign(document.createElement('i'), { className: 'wl' }));
+      b.style.setProperty('--r', (Math.random() * 7 - 3.5).toFixed(1) + 'deg'); b.style.setProperty('--d', n * 45 + 'ms');
+      b.addEventListener('click', once(() => draw(which, b))); return b;
+    }));
+  }
+  function spread() { // 從中間一疊攤開
+    const deck = $('#deck');
+    for (const b of deck.children) {
+      b.style.setProperty('--x', deck.clientWidth / 2 - b.offsetLeft - b.offsetWidth / 2 + 'px');
+      b.style.setProperty('--y', deck.clientHeight / 2 - b.offsetTop - b.offsetHeight / 2 + 'px');
+    }
+    setTimeout(() => deck.classList.remove('stacked'), calm ? 0 : 800);
+  }
+  async function draw(which, card) {
+    trip.pick = which; trip.broadcast = BROADCASTS[which]; $('#r-text').textContent = trip.broadcast;
+    const from = card.getBoundingClientRect(); drawing = paint(); drawing.catch(() => {});
+    if (!calm) { $('#deck').classList.add('done'); await wait(250); }
+    $('#pick').hidden = true; $('#drawn').hidden = false; $('#to-pass').style.visibility = 'hidden';
+    if (!calm) {
+      const flip = $('#flip'), to = flip.getBoundingClientRect(), dx = from.left + from.width / 2 - to.left - to.width / 2, dy = from.top + from.height / 2 - to.top - to.height / 2;
+      const at = (x, y, s, r) => `perspective(1100px) translate(${x}px,${y}px) scale(${s}) rotateY(${r}deg)`;
+      await flip.animate([
+        { transform: at(dx, dy, from.width / to.width, 180) },
+        { transform: at(0, -10, .92, 180), offset: .45, easing: 'ease-in-out' },
+        { transform: at(0, 0, 1, 0) },
+      ], { duration: 1700, easing: 'cubic-bezier(.3,.7,.3,1)' }).finished;
+    }
+    $('#to-pass').style.visibility = ''; $('#r-text').focus({ preventScroll: true });
+    $('#to-pass').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+  $('#to-radio').addEventListener('click', once(async () => { layDeck(); await turnTo('#p-radio'); spread(); }));
   $('#to-pass').addEventListener('click', once(async () => {
     const b = $('#to-pass'); b.disabled = true;
     try { await drawing; await turnTo('#p-pass'); }
@@ -126,6 +159,16 @@
       note('如果沒有開始下載，請長按圖片儲存');
     } catch (err) { if (err?.name !== 'AbortError') note('這個瀏覽器不能直接下載，請長按圖片儲存'); }
   }));
+  // 全部的機長廣播
+  $('#to-all').addEventListener('click', once(async () => {
+    $('#casts').replaceChildren(...BROADCASTS.map((t, i) => {
+      const li = document.createElement('li');
+      if (i === trip.pick) { li.className = 'mine'; li.append(Object.assign(document.createElement('b'), { textContent: '你抽到的這一張' })); }
+      li.append(t); return li;
+    }));
+    await turnTo('#p-all');
+  }));
+  $('#to-back').addEventListener('click', once(() => turnTo('#p-pass')));
   $('#again').addEventListener('click', once(async () => {
     $('#f-fire').hidden = false; $('#burnt').hidden = true; for (const i of $$('input')) { i.value = ''; i.style.visibility = ''; }
     for (const s of seedEls) { s.getAnimations().forEach(a => a instanceof CSSAnimation || a.cancel()); s.classList.remove('on', 'lit'); }
@@ -133,5 +176,5 @@
   }));
 
   // 先把後面的圖抓好，翻頁才不會空白
-  addEventListener('load', () => { for (const s of ['scene-hearth', 'flames', 'scene-satchel', 'scene-captain', 'sprout', 'logo']) new Image().src = `assets/${s}.webp`; });
+  addEventListener('load', () => { for (const s of ['scene-hearth', 'flames', 'scene-satchel', 'scene-captain', 'sprout', 'logo', 'door-rain', 'door-wind', 'door-sun', 'door-frost']) new Image().src = `assets/${s}.webp`; });
 }

@@ -1,4 +1,4 @@
-/* 角色與道具（原創）：黃外套旅人、同行的大雁 */
+/* 角色與道具（原創）：黃外套旅人、同行的黑白賓士貓 */
 const C = { coat: '#e0a02c', coatD: '#a86a1c', rust: '#b5482a', pack: '#8a6242', packD: '#5b4030', blue: '#7d93b0', indigo: '#33415f', grey: '#8d92a0', skin: '#e9b08c', beak: '#e07f2a', olive: '#8b8a45', amber: '#f0a63c', ember: '#e2622a' };
 
 /* 白光咖啡的標誌，路徑來自 LOGO 原檔。(0,0) 是圓心，r 是外圈半徑；標誌不加手繪抖動，保持原樣 */
@@ -79,24 +79,39 @@ function traveler(k, { pack = 1, umbrella = false, lean = 0, scarf = 0, arm = 'd
   }
 }
 
-/* 大雁：腳底在 (0,0)，高約 140，面向右。wings 張開、cap 機長帽 */
-function goose(k, { cap = false, scarf = true, look = 0, legs = true, mic = false } = {}) {
-  if (legs) for (const x of [-6, 14]) { k.line([[x, -34], [x + 1, -4]], { w: 5, color: C.beak }); k.line([[x, -34], [x + 1, -3]], { w: 1.6 }); k.line([[x - 8, 1], [x + 1, -4], [x + 15, 1], [x - 8, 2]], { w: 3, color: '#b9581b' }); }
-  const hy = -142 + look, body = [[-86, -78], [-58, -84], [-16, -90], [14, -86], [28, -104], [26, -126], [30, hy - 6], [46, hy - 15], [60, hy - 7], [62, hy + 5], [50, hy + 13], [46, -112], [52, -82], [42, -48], [10, -30], [-34, -38], [-64, -58]];
-  k.mask(body); k.wash([[-86, -78], [-30, -90], [16, -84], [30, -60], [0, -42], [-50, -52]], C.grey, { a: .6, blur: 4 }); k.wash([[24, -80], [28, -120], [32, hy - 6], [48, hy - 13], [60, hy], [46, hy + 14], [42, -110], [46, -86]], '#6d5a4e', { a: .7, blur: 2 });
-  k.wash([[-60, -76], [0, -84], [18, -66], [-14, -52]], '#6d5a4e', { a: .5, blur: 4 });
-  k.line(body, { w: 3.8, passes: 2, closed: true });
-  k.line([[8, -80], [22, -64], [4, -50], [-36, -56], [-76, -76]], { w: 3 }); for (let i = 0; i < 4; i++) k.line([[2 - i * 14, -76 + i], [-4 - i * 15, -64 + i], [-22 - i * 14, -60 + i * -2]], { w: 2 });
-  k.hatch(-70, -72, -92, -78, 4, -10, -4, { w: 2.4 }); k.hatch(30, -50, 44, -76, 5, -8, 5, { w: 1.3 });
-  k.loose(-6, -62, 56, 32, 2); k.loose(20, -84, 30, 34, 1);
-  const bk = [[59, hy - 5], [76, hy + 1], [83, hy + 6], [74, hy + 9], [59, hy + 7]]; k.mask(bk); k.wash(bk, C.beak, { a: 1, blur: 1 }); k.line(bk, { w: 2.4, closed: true }); k.line([[60, hy + 3], [78, hy + 5]], { w: 1.5 });
-  k.blot(Ink.ell(50, hy - 1, 3.2, 3.6, 7)); k.mask(Ink.ell(51, hy - 2, 1, 1, 6));
-  if (scarf) { const s = [[23, -112], [36, -106], [48, -112], [50, -100], [36, -94], [22, -100]], t = [[26, -102], [14, -84], [16, -70], [27, -72], [34, -96]]; for (const q of [t, s]) { k.mask(q); k.wash(q, C.rust, { a: 1, blur: 1.5 }); k.line(q, { w: 2.6, closed: true }); } }
-  if (cap) {
-    const h = [[24, hy - 14], [20, hy - 32], [42, hy - 42], [66, hy - 30], [62, hy - 13]]; k.mask(h); k.wash(h, C.indigo, { a: 1, blur: 1.5 }); k.line(h, { w: 3, closed: true, passes: 2 });
-    k.blot([[52, hy - 14], [66, hy - 14], [78, hy - 7], [60, hy - 9]]); k.line([[25, hy - 17], [44, hy - 19], [63, hy - 16]], { w: 3.4, color: C.amber }); k.at(45, hy - 29, 1, () => wlLogo(k, 8.4, { color: '#ffd27a' }));
+/* 黑白賓士貓：腳底在 (0,0)，高約 150，面向右。pose：sit 坐著、stand 站著 */
+const FUR = '#30313b';
+function catHead(k, { cap, mic }) { // (0,0) 是臉的中心
+  const fur = (p, o) => { k.mask(p, FUR); k.wash(p, INK, { a: .55, blur: 4, rag: .5 }); k.line(p, { w: 3.2, closed: true, passes: 2, ...o }); };
+  for (const s of [-1, 1]) { const y = cap ? 5 : 0; fur([[s * 8, -20 + y], [s * 22, -45 + y], [s * 28, -46 + y], [s * 33, -10 + y]]); k.mask([[s * 17, -24 + y], [s * 24, -38 + y], [s * 28, -18 + y]], '#d9937f'); }
+  fur([[-33, 0], [-28, -20], [-12, -28], [12, -28], [28, -20], [33, 0], [27, 18], [10, 26], [-10, 26], [-27, 18]]);
+  const w = [[-2, -18], [3, -18], [8, -2], [20, 6], [21, 17], [9, 25], [-9, 25], [-20, 17], [-19, 6], [-7, -2]]; k.mask(w); k.line(w, { w: 1.2, closed: true, a: .6 });
+  for (const s of [-1, 1]) { k.mask(Ink.ell(s * 15, -4, 7.4, 7.8, 12), '#e3c94f'); k.wash(Ink.ell(s * 15, -2, 6, 5), '#7f9a3a', { a: .6, blur: 1.5 }); k.blot(Ink.ell(s * 15 + 1.2, -4, 3, 5.8, 9)); k.mask(Ink.ell(s * 15 + 2.6, -6.6, 1.3, 1.3, 6)); k.oval(s * 15, -4, 7.6, 8, { w: 1.5 }); }
+  k.blot([[-5, 5], [0, 4], [5, 5], [0, 10]], { color: '#d9806f', a: 1 }); k.line([[0, 10], [-1, 14], [-6, 17], [-11, 14]], { w: 1.8 }); k.line([[0, 10], [1, 14], [6, 17], [11, 14]], { w: 1.8 });
+  for (const s of [-1, 1]) for (const d of [-4, 1, 6]) k.line([[s * 17, 11 + d * .5], [s * 32, 9 + d], [s * 48, 7 + d * 2]], { w: 1.3, taper: .1, color: '#6b6d78' });
+  if (cap) k.at(0, -5, 1, () => {
+    const h = [[-29, -17], [-38, -36], [0, -53], [38, -36], [29, -17], [0, -13]]; k.mask(h); k.wash(h, C.indigo, { a: 1, blur: 1.5 }); k.line(h, { w: 3, closed: true, passes: 2 }); k.blot([[-28, -18], [0, -14], [28, -18], [22, -9], [0, -6], [-22, -9]]);
+    k.line([[-29, -21], [0, -17], [29, -21]], { w: 3.4, color: C.amber }); k.at(0, -34, 1, () => wlLogo(k, 9.6, { color: '#ffd27a' }));
+  });
+  if (mic) { for (const s of [-1, 1]) { k.mask(Ink.ell(s * 33, -1, 6, 10, 9), '#565965'); k.oval(s * 33, -1, 6, 10, { w: 2.6 }); } k.line([[-34, 8], [-33, 26], [-22, 30], [-11, 27]], { w: 2.6 }); k.blot(Ink.ell(-8, 26, 4.6, 3.4, 8)); }
+}
+function cat(k, { pose = 'sit', cap = false, scarf = true, look = 0, mic = false } = {}) {
+  const fur = p => { k.mask(p, FUR); k.wash(p, INK, { a: .6, blur: 6, rag: .7 }); k.line(p, { w: 3.6, closed: true, passes: 2 }); }, white = p => { k.mask(p); k.line(p, { w: 1.3, closed: true, a: .6 }); };
+  const leg = (x, y) => { k.line([[x, y], [x + 1, -6]], { w: 13, color: FUR, a: 1, taper: 1, wob: .6 }); k.line([[x - 7, y + 4], [x - 6, -8]], { w: 2.2 }); k.line([[x + 7, y + 4], [x + 7, -8]], { w: 2.2 }); const p = [[x - 7, -12], [x + 7, -13], [x + 13, -4], [x + 10, 1], [x - 7, 1]]; k.mask(p); k.line(p, { w: 2.4, closed: true }); };
+  const tail = (p, tip) => { k.line(p, { w: 14, color: INK, a: 1, taper: .6 }); k.line(tip, { w: 11, color: PAPER, a: 1, taper: .7, wob: .5 }); };
+  let hx, hy;
+  if (pose === 'sit') {
+    hx = 14; hy = -118 + look;
+    tail([[-34, -8], [-66, -6], [-84, -26], [-76, -52]], [[-81, -40], [-77, -52]]); fur([[-10, -98], [-32, -70], [-48, -32], [-44, -4], [-10, 2], [26, 0], [38, -30], [36, -72], [28, -98]]); k.line([[-14, -44], [2, -26], [-2, -2]], { w: 2.4, color: '#6b6d78' });
+    leg(10, -44); leg(28, -44); white([[4, -100], [30, -100], [33, -66], [24, -36], [14, -38], [6, -64]]); k.hatch(12, -72, 24, -50, 4, 2, 9, { w: 1.3 });
+  } else {
+    hx = 38; hy = -102 + look;
+    tail([[-60, -66], [-84, -90], [-88, -124], [-74, -146]], [[-82, -138], [-73, -147]]); leg(-46, -46); leg(12, -46); fur([[-68, -70], [-50, -84], [-10, -82], [24, -88], [42, -72], [36, -42], [8, -34], [-34, -36], [-64, -42]]); leg(-32, -40); leg(28, -44);
+    white([[20, -84], [44, -78], [42, -52], [32, -40], [22, -52]]); k.line([[-46, -72], [-34, -54], [-38, -42]], { w: 2.4, color: '#6b6d78' });
   }
-  if (mic) { k.line([[34, hy - 14], [30, hy + 2], [40, hy + 18], [66, hy + 18]], { w: 2.4 }); k.blot(Ink.ell(69, hy + 17, 5, 3.6, 8)); k.blot(Ink.ell(34, hy + 1, 6, 8, 9)); }
+  k.loose(-6, -58, 50, 38, 2);
+  if (scarf) { const y = hy + 24, s = [[hx - 24, y - 2], [hx, y + 5], [hx + 24, y - 2], [hx + 23, y + 9], [hx, y + 16], [hx - 23, y + 9]], t = [[hx - 17, y + 8], [hx - 24, y + 34], [hx - 10, y + 38], [hx - 5, y + 12]]; for (const q of [t, s]) { k.mask(q); k.wash(q, C.rust, { a: 1, blur: 1.5 }); k.line(q, { w: 2.6, closed: true }); } }
+  k.at(hx, hy, 1, () => catHead(k, { cap, mic }));
 }
 
 function suitcase(k, w, h, color, { tag = true } = {}) {

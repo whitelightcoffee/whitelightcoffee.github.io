@@ -22,7 +22,7 @@
   <!-- 序幕 -->
   <section class="page" id="p-night">
     <div class="art">
-      <img src="assets/scene-night.webp" width="1200" height="1100" alt="夜裡的白光咖啡，牆上有白光的招牌，黑色吊燈亮著，背著大背包的旅人和一隻大雁站在壁爐前，窗外有月亮和一架小飛機">
+      <img src="assets/scene-night.webp" width="1200" height="1100" alt="夜裡的白光咖啡，牆上有白光的招牌，黑色吊燈亮著，背著大背包的旅人和一隻黑白賓士貓站在壁爐前，窗外有月亮和一架小飛機">
       <i class="glow" style="--x:70.8%;--y:72%"></i><i class="fire" style="--x:70.8%;--y:57.4%;--w:26%"></i>
     </div>
     <form class="words" id="f-night" novalidate>
@@ -37,7 +37,7 @@
   <!-- 第一幕 -->
   <section class="page" id="p-fire" hidden>
     <div class="art">
-      <img src="assets/scene-hearth.webp" width="1200" height="1100" alt="石砌的大壁爐，柴火正燒著，大雁守著木托盤上的手沖咖啡，爐架上有杯子、盆栽和白光的豆袋">
+      <img src="assets/scene-hearth.webp" width="1200" height="1100" alt="石砌的大壁爐，柴火正燒著，賓士貓守著木托盤上的手沖咖啡，爐架上有杯子、盆栽和白光的豆袋">
       <i class="glow big" style="--x:50%;--y:56%"></i><i class="fire" id="hearth" style="--x:50%;--y:41%;--w:44%"></i>
     </div>
     <div class="words">
@@ -62,7 +62,7 @@
   <!-- 第二幕 -->
   <section class="page" id="p-seeds" hidden>
     <div class="art">
-      <img src="assets/scene-satchel.webp" width="1200" height="1100" alt="白光咖啡的木吧台上放著一只打開的空背包，旅人站在吧台後，大雁站在旁邊，後面層架擺著杯子、盆栽和豆袋">
+      <img src="assets/scene-satchel.webp" width="1200" height="1100" alt="白光咖啡的木吧台上放著一只打開的空背包，旅人站在吧台後，賓士貓坐在旁邊，後面層架擺著杯子、盆栽和豆袋">
       <img class="seed" src="assets/seed-1.webp" alt="" style="--x:24%"><img class="seed" src="assets/seed-2.webp" alt="" style="--x:50%"><img class="seed" src="assets/seed-3.webp" alt="" style="--x:76%">
     </div>
     <form class="words" id="f-seeds" novalidate>
@@ -102,12 +102,20 @@
 
   <!-- 彩蛋 -->
   <section class="page" id="p-radio" hidden>
-    <div class="art"><img src="assets/scene-captain.webp" width="1200" height="1000" alt="戴著機長帽和耳機麥克風的大雁，從雲裡探出頭來，旁邊放著一杯白光的咖啡"></div>
+    <div class="art"><img src="assets/scene-captain.webp" width="1200" height="1000" alt="戴著機長帽和耳機麥克風的黑白賓士貓，從雲裡探出頭來，旁邊放著一杯白光的咖啡"></div>
     <div class="words">
       <h2 tabindex="-1">機長廣播</h2>
-      <p class="by" id="r-by"></p>
-      <p class="big" id="r-text"></p>
-      <button class="go" id="to-pass">收下登機證</button>
+      <div id="pick">
+        <p class="say">這裡有 <span id="r-count"></span> 張機長廣播，憑直覺抽一張吧。</p>
+        <div class="deck" id="deck"></div>
+      </div>
+      <div id="drawn" hidden>
+        <div class="flip" id="flip">
+          <div class="face"><p class="by"></p><p class="big" id="r-text" tabindex="-1"></p></div>
+          <div class="back" aria-hidden="true"><i class="wl"></i></div>
+        </div>
+        <button class="go" id="to-pass">收下登機證</button>
+      </div>
     </div>
   </section>
 
@@ -118,8 +126,19 @@
     <div class="acts">
       <button class="go" id="save">下載圖片</button>
       <p id="save-note" role="status">也可以長按圖片儲存</p>
+      <button class="more" id="to-all">看全部的機長廣播</button>
       <button class="quiet" id="again">再登機一次</button>
     </div>
+  </section>
+
+  <!-- 全部的機長廣播 -->
+  <section class="page wide" id="p-all" hidden>
+    <div class="words">
+      <h2 tabindex="-1">全部的機長廣播</h2>
+      <p class="by"></p>
+    </div>
+    <ul class="casts" id="casts"></ul>
+    <div class="acts"><button class="go" id="to-back">回到登機證</button></div>
   </section>
 </main>
 <script src="js/content.js"></script>
