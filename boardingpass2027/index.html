@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 輕盈登機證</title>
+<meta name="claude:search" content="跨年互動小遊戲：把不想帶走的行李投入壁爐、領取三顆種子、選一種天氣，最後得到一張可以下載的 2027 輕盈登機證。墨線與淡彩水彩的手繪風格。">
+<meta name="description" content="出發前的這一晚，先來決定哪些行李要留在這裡吧。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2027 輕盈登機證">
+<meta property="og:description" content="出發前的這一晚，先來決定哪些行李要留在這裡吧。">
+<meta property="og:image" content="https://whitelightcoffee.github.io/boardingpass2027/assets/og.jpg">
+<meta name="theme-color" content="#fdfcf9">
+<link rel="icon" href="assets/sprout.webp">
+<link rel="preload" as="image" href="assets/scene-night.webp">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="book">
+
+  <!-- 序幕 -->
+  <section class="page" id="p-night">
+    <div class="art">
+      <img src="assets/scene-night.webp" width="1200" height="1100" alt="夜裡的房間，背著大背包的旅人和一隻大雁站在壁爐前，窗外有月亮和一架小飛機">
+      <i class="glow" style="--x:70.8%;--y:72%"></i><i class="fire" style="--x:70.8%;--y:57.4%;--w:26%"></i>
+    </div>
+    <form class="words" id="f-night" novalidate>
+      <h1 tabindex="-1">登機前夜</h1>
+      <p class="say">2027 的航班明天啟程。出發前的這一晚，我們發現行李太沉重了——揹著這些重量，會讓我們走得疲憊，也錯失沿途美好的風景。</p>
+      <p class="say">在登機前，先來決定哪些行李要留在這裡吧。</p>
+      <label class="field"><span>旅人暱稱（選填）</span><input id="nick" data-max="10" placeholder="旅人" autocomplete="nickname" enterkeyhint="go"></label>
+      <button class="go">走近壁爐</button>
+    </form>
+  </section>
+
+  <!-- 第一幕 -->
+  <section class="page" id="p-fire" hidden>
+    <div class="art">
+      <img src="assets/scene-hearth.webp" width="1200" height="1100" alt="石砌的大壁爐，柴火正燒著，大雁在一旁看">
+      <i class="glow big" style="--x:50%;--y:56%"></i><i class="fire" id="hearth" style="--x:50%;--y:41%;--w:44%"></i>
+    </div>
+    <div class="words">
+      <form id="f-fire" novalidate>
+        <h2 tabindex="-1">留下行李</h2>
+        <p class="say">寫下 1～3 件你不想再帶進 2027 的行李。它們會被放進壁爐裡燃燒，重新回歸成大地的養分。</p>
+        <div class="slips">
+          <input id="bag1" data-max="20" aria-label="第一件行李" placeholder="舊的習氣" autocomplete="off" enterkeyhint="next">
+          <input id="bag2" data-max="20" aria-label="第二件行李（選填）" placeholder="想放下的想法" autocomplete="off" enterkeyhint="next">
+          <input id="bag3" data-max="20" aria-label="第三件行李（選填）" placeholder="不再適合的重量" autocomplete="off" enterkeyhint="done">
+        </div>
+        <p class="nudge" role="alert"></p>
+        <button class="go">投入壁爐</button>
+      </form>
+      <div class="after" id="burnt" hidden>
+        <p class="big" tabindex="-1">已化為養分，<br>你變得更輕盈了。</p>
+        <button class="go" id="to-seeds">繼續</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二幕 -->
+  <section class="page" id="p-seeds" hidden>
+    <div class="art">
+      <img src="assets/scene-satchel.webp" width="1200" height="1100" alt="草地上一只打開的空背包，旅人和大雁站在兩旁">
+      <img class="seed" src="assets/seed-1.webp" alt="" style="--x:24%"><img class="seed" src="assets/seed-2.webp" alt="" style="--x:50%"><img class="seed" src="assets/seed-3.webp" alt="" style="--x:76%">
+    </div>
+    <form class="words" id="f-seeds" novalidate>
+      <h2 tabindex="-1">領取三顆種子</h2>
+      <p class="say">現在行囊空出來了。出發前，你可以帶走三顆種子。它們非常輕盈，會在 2027 的旅途中慢慢發芽，支持著你。</p>
+      <p class="say">你希望這三顆種子是什麼？</p>
+      <div class="slips">
+        <input id="seed1" data-max="20" aria-label="種子一" placeholder="想要的特質" autocomplete="off" enterkeyhint="next">
+        <input id="seed2" data-max="20" aria-label="種子二" placeholder="想要的狀態" autocomplete="off" enterkeyhint="next">
+        <input id="seed3" data-max="20" aria-label="種子三" placeholder="想遇見的事" autocomplete="off" enterkeyhint="done">
+      </div>
+      <p class="nudge" role="alert"></p>
+      <button class="go">收進行囊</button>
+    </form>
+  </section>
+
+  <!-- 第三幕 -->
+  <section class="page wide" id="p-sky" hidden>
+    <div class="words">
+      <h2 tabindex="-1">遇見天氣</h2>
+      <p class="say">我們都希望 2027 的旅途天天是晴天，但只有晴天的話，你帶走的三顆種子是長不大的。</p>
+      <p class="say">這一年，這四種天氣你大概都會遇見。現在，憑直覺選一個最吸引你的天氣吧。</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="page" id="p-trait" hidden>
+    <div class="art flat"><img id="t-img" width="1200" height="900" alt=""></div>
+    <div class="words">
+      <h2 tabindex="-1" id="t-name"></h2>
+      <h3>旅人特質</h3><p id="t-trait"></p>
+      <h3>2027 指引</h3><p id="t-guide"></p>
+      <button class="go" id="to-radio">領取 2027 輕盈登機證</button>
+      <button class="quiet" id="repick">重新選一種天氣</button>
+    </div>
+  </section>
+
+  <!-- 彩蛋 -->
+  <section class="page" id="p-radio" hidden>
+    <div class="art"><img src="assets/scene-captain.webp" width="1200" height="1000" alt="戴著機長帽和耳機麥克風的大雁，從雲裡探出頭來"></div>
+    <div class="words">
+      <h2 tabindex="-1">機長廣播</h2>
+      <p class="big" id="r-text"></p>
+      <p class="temp" id="r-temp" hidden>暫代文案</p>
+      <button class="go" id="to-pass">收下登機證</button>
+    </div>
+  </section>
+
+  <!-- 終幕 -->
+  <section class="page last" id="p-pass" hidden>
+    <h2 tabindex="-1" class="sr">2027 輕盈登機證</h2>
+    <img id="pass" alt="">
+    <div class="acts">
+      <button class="go" id="save">下載圖片</button>
+      <p id="save-note" role="status">也可以長按圖片儲存</p>
+      <button class="quiet" id="again">再登機一次</button>
+    </div>
+  </section>
+</main>
+<script src="js/content.js"></script>
+<script src="js/broadcasts.js"></script>
+<script src="js/pass.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
