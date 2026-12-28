@@ -4,7 +4,7 @@ const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload
 async function drawPass({ nick, bags, seeds, weather, broadcast }) {
   const W = 1080, M = 88, IW = W - M * 2, INK = '#1b1d26', SOFT = '#5d606b', RUST = '#a8401f', PAPER = '#fdfcf9';
   const HAND = "'Journey Hand','Journey Text','Kaiti TC',cursive", TEXT = "'Journey Text','PingFang TC','Microsoft JhengHei',sans-serif";
-  const everything = [nick, ...bags, ...seeds, ...Object.values(weather), broadcast, CLOSING, 'FLIGHT 2027｜旅人：已化為養分隨身攜帶的三顆種子旅途天氣與指引〈〉特質機長廣播暫代文案'].join('');
+  const everything = [nick, ...bags, ...seeds, ...Object.values(weather), broadcast, CAPTAIN, CLOSING, 'FLIGHT 2027｜旅人：已化為養分隨身攜帶的三顆種子旅途天氣與指引〈〉特質機長廣播'].join('');
   // 字型是切塊的，畫布不會自己等，要先載好
   await Promise.all(["40px 'Journey Hand'", "40px 'Journey Text'"].map(f => document.fonts.load(f, everything).catch(() => {})));
   const [sky, sprout, captain] = await Promise.all([`assets/weather-${weather.id}.webp`, 'assets/sprout.webp', 'assets/scene-captain.webp'].map(loadImg));
@@ -59,11 +59,11 @@ async function drawPass({ nick, bags, seeds, weather, broadcast }) {
   label('2027 指引'); para(weather.guide);
   // 5 機長廣播
   y += 36; const by = y, bx = M - 20, bw = IW + 40, tx = M + 206, tw = IW - 216;
-  const measure = () => { g.font = `40px ${HAND}`; return wrap(broadcast, tw).length * 40 * 1.55; };
-  const bh = Math.max(230, 26 + 42 + measure() + 34);
+  const measure = () => { g.font = `46px ${HAND}`; return wrap(broadcast, tw).length * 46 * 1.55; };
+  const bh = Math.max(250, 26 + 42 + measure() + 34);
   g.fillStyle = '#fbeccb'; g.fillRect(bx, by, bw, bh); g.save(); g.beginPath(); g.rect(bx, by, 206, bh); g.clip(); const ch = bh, cw = 206, cs = 600; g.globalCompositeOperation = 'multiply'; const srcH = 640, srcW = srcH * cw / ch; g.drawImage(captain, 700 - srcW / 2, 200, srcW, srcH, bx, by, cw, ch); g.restore();
   inkLine([[bx, by], [bx + bw / 2, by], [bx + bw, by], [bx + bw, by + bh], [bx + bw / 2, by + bh], [bx, by + bh], [bx, by]], 4);
-  y = by + 26; para('機長廣播' + (BROADCASTS_ARE_PLACEHOLDER ? '（暫代文案）' : ''), { size: 28, lh: 1.5, color: RUST, x: tx, w: tw }); para(broadcast, { size: 40, lh: 1.55, font: HAND, bold: .8, x: tx, w: tw });
+  y = by + 26; para('機長廣播｜' + CAPTAIN, { size: 28, lh: 1.5, color: RUST, x: tx, w: tw }); para(broadcast, { size: 46, lh: 1.55, font: HAND, bold: .8, x: tx, w: tw });
   y = by + bh + 34;
   // 6 結尾
   para('晴天讓你看見風景，', { size: 42, lh: 1.5, font: HAND, bold: 1, align: 'center' });

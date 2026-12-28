@@ -100,11 +100,11 @@
     const c = await drawPass(trip), url = c.toDataURL('image/jpeg', .93), w = trip.weather;
     passFile = await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('無法產生圖片')), 'image/jpeg', .93));
     $('#pass').src = url;
-    $('#pass').alt = `FLIGHT 2027，旅人：${trip.nick}。已化為養分：${trip.bags.join('、')}。三顆種子：${trip.seeds.join('、')}。旅途天氣：${w.name}。${w.traitShort}2027 指引：${w.guide}機長廣播：${trip.broadcast}${CLOSING}`;
+    $('#pass').alt = `FLIGHT 2027，旅人：${trip.nick}。已化為養分：${trip.bags.join('、')}。三顆種子：${trip.seeds.join('、')}。旅途天氣：${w.name}。${w.traitShort}2027 指引：${w.guide}機長廣播（${CAPTAIN}）：${trip.broadcast}${CLOSING}`;
   };
   $('#to-radio').addEventListener('click', once(async () => {
     trip.broadcast = BROADCASTS[Math.floor(Math.random() * BROADCASTS.length)];
-    $('#r-text').textContent = trip.broadcast; $('#r-temp').hidden = !BROADCASTS_ARE_PLACEHOLDER;
+    $('#r-text').textContent = trip.broadcast; $('#r-by').textContent = CAPTAIN;
     drawing = paint(); drawing.catch(() => {}); await turnTo('#p-radio');
   }));
   $('#to-pass').addEventListener('click', once(async () => {

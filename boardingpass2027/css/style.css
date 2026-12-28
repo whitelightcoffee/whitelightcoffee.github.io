@@ -65,7 +65,7 @@ button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
 .card:hover { transform: translateY(-5px) rotate(-.6deg); }
 .card.picked { transform: scale(1.04); box-shadow: 0 0 0 5px var(--amber); }
 .cards.done .card:not(.picked) { opacity: .3; transition: opacity .4s; }
-.temp { display: inline-block; margin-top: 12px; padding: 0 10px; border: 1px dashed var(--rust); color: var(--rust); font-size: 14px; }
+.by { margin: -4px 0 14px; color: var(--rust); }
 
 .last { padding: 14px 14px calc(40px + env(safe-area-inset-bottom)); }
 #pass { display: block; width: 100%; height: auto; -webkit-touch-callout: default; }

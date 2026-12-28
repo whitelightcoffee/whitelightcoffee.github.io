@@ -6,7 +6,7 @@
 
 | 想改什麼 | 檔案 |
 | --- | --- |
-| 14 張機長廣播（**目前是暫代文案**） | `js/broadcasts.js`，換完把 `BROADCASTS_ARE_PLACEHOLDER` 改成 `false` |
+| 14 張機長廣播、機長名字 | `js/broadcasts.js` |
 | 四種天氣的特質、指引 | `js/content.js` |
 | 每個畫面的旁白、按鈕文字 | `index.html` |
 | 顏色、字級、版面 | `css/style.css` |
