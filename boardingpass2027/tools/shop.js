@@ -50,11 +50,16 @@ function doorway(k, { glow = '#f9d58c', deep = false, body } = {}) {
   for (const x of [330, 870]) { for (const d of [-190, 190]) k.at(x + d, 162, 1, () => wlLogo(k, 25)); wlPath(k, WL.bai, x - 120, 162, 1.05, INK); wlPath(k, WL.whiteLight, x, 164, 1.7, INK, -Math.PI / 2); wlPath(k, WL.guang, x + 120, 162, 1.05, INK); }
   slab(202, 232, 6);
   // 玻璃窗
-  const pane = (x0, x1, warm) => { const b = [[x0, 246], [x1, 246], [x1, 590], [x0, 590]]; k.box(b, warm ? '#fff1cf' : '#eef3f3'); k.wash(b, warm ? glow : '#a9c4c4', { a: deep ? .95 : .7, blur: 12, straight: true }); if (warm) k.wash(Ink.ell((x0 + x1) / 2, 400, (x1 - x0) * .4, 90), '#fff6d8', { a: .9, blur: 30, mode: 'screen' }); };
+  const pane = (x0, x1) => { const b = [[x0, 246], [x1, 246], [x1, 590], [x0, 590]]; k.box(b, '#fff1cf'); k.wash(b, glow, { a: deep ? .95 : .7, blur: 12, straight: true }); k.wash(Ink.ell((x0 + x1) / 2, 400, (x1 - x0) * .4, 90), '#fff6d8', { a: .9, blur: 30, mode: 'screen' }); };
   const frame = (x0, x1) => { k.line([[x0, 246], [x1, 246], [x1, 590], [x0, 590], [x0, 246]], { w: 9, passes: 2, straight: true, color: '#40332f' }); k.line([[x0, 306], [x1, 306]], { w: 6, straight: true, color: '#40332f' }); };
-  pane(44, 250, false); frame(44, 250); for (let i = 0; i < 4; i++) k.line([[80 + i * 36, 480 - i * 30], [120 + i * 36, 400 - i * 30]], { w: 1.8, a: .4 });
-  pane(262, 520, true); frame(262, 520); k.line([[391, 306], [391, 590]], { w: 11, straight: true, color: '#40332f' }); for (const s of [-1, 1]) { k.line([[391 + s * 14, 400], [391 + s * 26, 404], [391 + s * 26, 470], [391 + s * 14, 474]], { w: 4, color: '#8d92a0' }); }
-  for (const [x0, x1, l] of [[532, 700, [590, 654]], [812, 1080, [880, 948, 1016]]]) { pane(x0, x1, true); for (const x of l) k.at(x, 350, .34, () => pendant(k, 160)); k.line([[x0 + 10, 500], [x1 - 10, 498]], { w: 5, color: C.pack }); for (let i = 0; i < 3; i++) k.at(x0 + 36 + i * (x1 - x0 - 60) / 2.4, 500, .6, () => i === 1 ? plant(k, 5) : bag(k)); frame(x0, x1); }
+  // 左側的窗：簾子拉開、燈亮著，看得到牆上的標誌與座位
+  pane(44, 250); k.wash([[60, 262], [240, 262], [244, 580], [60, 580]], '#fff8df', { a: .6, blur: 26, mode: 'screen' });
+  k.at(166, 336, .46, () => pendant(k, 100)); k.at(212, 380, .34, () => wallSign(k, 1, '#40332f'));
+  k.line([[120, 486], [246, 484]], { w: 6, color: C.pack }); k.line([[150, 488], [148, 590]], { w: 5, color: C.pack }); k.at(158, 482, .8, () => { cup(k); steam(k, 0, -30, 30); });
+  { const c = [[50, 254], [50, 254], [104, 254], [104, 254], [98, 360], [76, 440], [92, 588], [92, 588], [50, 588], [50, 588]]; k.mask(c, '#fffdf4'); k.wash([[50, 300], [66, 300], [62, 590], [50, 590]], C.grey, { a: .35, blur: 4 }); k.line(c, { w: 3, closed: true, passes: 2 }); for (const x of [62, 74, 88]) k.line([[x, 256], [x - 2, 360], [62 + (x - 62) * .4, 440], [x - 4, 586]], { w: 1.8, a: .7 }); k.line([[50, 440], [80, 446]], { w: 6, color: C.rust }); }
+  frame(44, 250);
+  pane(262, 520); frame(262, 520); k.line([[391, 306], [391, 590]], { w: 11, straight: true, color: '#40332f' }); for (const s of [-1, 1]) { k.line([[391 + s * 14, 400], [391 + s * 26, 404], [391 + s * 26, 470], [391 + s * 14, 474]], { w: 4, color: '#8d92a0' }); }
+  for (const [x0, x1, l] of [[532, 700, [590, 654]], [812, 1080, [880, 948, 1016]]]) { pane(x0, x1); for (const x of l) k.at(x, 350, .34, () => pendant(k, 160)); k.line([[x0 + 10, 500], [x1 - 10, 498]], { w: 5, color: C.pack }); for (let i = 0; i < 3; i++) k.at(x0 + 36 + i * (x1 - x0 - 60) / 2.4, 500, .6, () => i === 1 ? plant(k, 5) : bag(k)); frame(x0, x1); }
   for (const [x0, x1] of [[704, 808], [1086, 1168]]) { const b = [[x0, 234], [x1, 234], [x1, 594], [x0, 594]]; k.box(b); k.wash(b, '#c9b8ad', { a: .6, blur: 4, straight: true }); k.line([...b, b[0]], { w: 3.6, passes: 2, straight: true }); const m = (x0 + x1) / 2, l = [[m - 15, 246], [m + 15, 246], [m + 15, 306], [m - 15, 306]]; k.box(l, '#ffe7a6'); k.wash(l, C.coat, { a: .7, blur: 3, straight: true }); k.line([...l, l[0]], { w: 3, straight: true }); }
   k.at(756, 384, 1, () => lightbox(k));
   // 地面
