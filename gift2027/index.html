@@ -294,14 +294,15 @@ const AUTO_REFRESH_MS = 30000;
 
 const state = { data:null, status:'待取貨', chan:'all', batch:'all', q:'', view:'list', loading:false };
 
-/* 出貨批次：依「建立時間」分（台北時間）。
-   第一批＝12/30 以前登記的訂單，貨已在 12/30 送到林口，1/4 起才開放取貨。
-   第二批＝12/30 起登記的訂單，不在那次送貨裡，要另外備貨。 */
-const BATCH_CUTOFF = '2026-12-30';
-function batchOf(o){ return String(o['建立時間'] || '') < BATCH_CUTOFF ? 1 : 2; }
+/* 出貨批次：依訂單編號分。
+   第一批＝編號在 BATCH2_FROM 之前的訂單，貨已在 12/30 送到林口，1/4 起開放取貨。
+   第二批＝從 BATCH2_FROM 這一筆開始（含）之後登記的訂單，不在那次送貨裡，要另外備貨。 */
+const BATCH2_FROM = 'NY000';   // ← 第二批的第一筆訂單編號
+function idNum(id){ const m = String(id || '').match(/(\d+)$/); return m ? Number(m[1]) : 0; }
+function batchOf(o){ return idNum(o['訂單編號']) < idNum(BATCH2_FROM) ? 1 : 2; }
 const BATCH_INFO = {
-  1: {short:'第一批・貨在林口', long:'第一批（12/29 以前登記）：貨已在 12/30 送到林口，1/4 起開放取貨', cls:'b-batch1'},
-  2: {short:'第二批・尚未到貨', long:'第二批（12/30 起登記）：不在 12/30 那次送貨裡，貨還沒到，需另外備貨', cls:'b-batch2'},
+  1: {short:'第一批・貨在林口', long:'第一批：貨已在 12/30 送到林口，1/4 起開放取貨', cls:'b-batch1'},
+  2: {short:'第二批・尚未到貨', long:'第二批：不在 12/30 那次送貨裡，貨還沒到，需另外備貨', cls:'b-batch2'},
 };
 
 /* ---------------- 小工具 ---------------- */
@@ -469,8 +470,8 @@ function renderChips(){
   const live = state.data.orders.filter(o => o['狀態'] !== '已取消');
   const n = b => live.filter(o => batchOf(o) === b);
   const boxes = os => BOXES.map(b => `${b} ${os.reduce((s,o)=>s+(o[b]||0),0)}`).join('、');
-  $('batchNote').innerHTML = `<b class="k1">第一批</b>（12/29 以前登記，${n(1).length} 筆：${boxes(n(1))}）貨已送到林口，1/4 起開放取貨。<br>`
-    + `<b class="k2">第二批</b>（12/30 起登記，${n(2).length} 筆：${boxes(n(2))}）<b>貨還沒到</b>，不在那次送貨裡，要另外備貨。`;
+  $('batchNote').innerHTML = `<b class="k1">第一批</b>（${n(1).length} 筆：${boxes(n(1))}）貨已送到林口，1/4 起開放取貨。<br>`
+    + `<b class="k2">第二批</b>（${esc(BATCH2_FROM)} 起，${n(2).length} 筆：${boxes(n(2))}）<b>貨還沒到</b>，不在那次送貨裡，要另外備貨。`;
 }
 
 function orderCard(o){
