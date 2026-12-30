@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-build="2026-12-19-1">
+<html lang="zh-Hant" data-build="2026-12-30-1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -110,6 +110,9 @@
   .totalbox div{display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums}
   .totalbox .sum{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;color:var(--ink);font-weight:700;font-size:17px}
   .totalbox .sum b{color:var(--ny)}
+  .batchnote{margin-top:10px;padding:10px 13px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+  .batchnote b{font-weight:700}
+  .batchnote .k1{color:var(--info)} .batchnote .k2{color:var(--ny)}
   .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
   .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;letter-spacing:.02em;background:#F1F2EE;color:var(--ink-soft)}
   .b-unpaid{background:color-mix(in srgb,var(--danger) 12%,#fff);color:var(--danger)}
@@ -117,6 +120,8 @@
   .b-paid{background:color-mix(in srgb,var(--ok) 14%,#fff);color:var(--ok)}
   .b-done{background:color-mix(in srgb,var(--ok) 14%,#fff);color:var(--ok)}
   .b-cancel{background:#EEEFEC;color:#77796F}
+  .b-batch1{background:color-mix(in srgb,var(--info) 14%,#fff);color:var(--info)}
+  .b-batch2{background:var(--ny);color:#fff}
   .empty{padding:40px 10px;text-align:center;color:var(--muted);font-size:14px}
 
   /* ---------- 取貨日程 ---------- */
@@ -225,6 +230,7 @@
 
   <div id="main" hidden>
     <div class="stock" id="stock"></div>
+    <div class="batchnote" id="batchNote"></div>
     <div class="updated" id="updated"></div>
 
     <div class="sticky">
@@ -240,6 +246,7 @@
         </div>
         <div class="chips" id="statusChips"></div>
         <div class="chips" id="chanChips"></div>
+        <div class="chips" id="batchChips"></div>
         <div class="count" id="count"></div>
       </div>
     </div>
@@ -285,7 +292,17 @@ const STATUS_FILTERS = [
 const LOW_AT = 10;   // 剩這麼多以下顯示橘色提醒
 const AUTO_REFRESH_MS = 30000;
 
-const state = { data:null, status:'待取貨', chan:'all', q:'', view:'list', loading:false };
+const state = { data:null, status:'待取貨', chan:'all', batch:'all', q:'', view:'list', loading:false };
+
+/* 出貨批次：依「建立時間」分（台北時間）。
+   第一批＝12/30 以前登記的訂單，貨已在 12/30 送到林口，1/4 起才開放取貨。
+   第二批＝12/30 起登記的訂單，不在那次送貨裡，要另外備貨。 */
+const BATCH_CUTOFF = '2026-12-30';
+function batchOf(o){ return String(o['建立時間'] || '') < BATCH_CUTOFF ? 1 : 2; }
+const BATCH_INFO = {
+  1: {short:'第一批・貨在林口', long:'第一批（12/29 以前登記）：貨已在 12/30 送到林口，1/4 起開放取貨', cls:'b-batch1'},
+  2: {short:'第二批・尚未到貨', long:'第二批（12/30 起登記）：不在 12/30 那次送貨裡，貨還沒到，需另外備貨', cls:'b-batch2'},
+};
 
 /* ---------------- 小工具 ---------------- */
 const $ = id => document.getElementById(id);
@@ -446,11 +463,20 @@ function renderChips(){
   const base = state.data.orders.filter(o => matchStatus(o, state.status));
   $('chanChips').innerHTML = [['all','全部通路'], ...CHANNELS.map(c=>[c,c])].map(([k,l]) =>
     `<button class="chip ${state.chan===k?'on':''}" onclick="setChan('${k}')">${l}<span class="n">${base.filter(o=>k==='all'||o['通路']===k).length}</span></button>`).join('');
+  const bb = state.data.orders.filter(o => matchStatus(o, state.status) && (state.chan === 'all' || o['通路'] === state.chan));
+  $('batchChips').innerHTML = [['all','全部批次'], [1,'第一批・貨在林口'], [2,'第二批・尚未到貨']].map(([k,l]) =>
+    `<button class="chip ${String(state.batch)===String(k)?'on':''}" onclick="setBatch('${k}')">${l}<span class="n">${bb.filter(o=>k==='all'||batchOf(o)===k).length}</span></button>`).join('');
+  const live = state.data.orders.filter(o => o['狀態'] !== '已取消');
+  const n = b => live.filter(o => batchOf(o) === b);
+  const boxes = os => BOXES.map(b => `${b} ${os.reduce((s,o)=>s+(o[b]||0),0)}`).join('、');
+  $('batchNote').innerHTML = `<b class="k1">第一批</b>（12/29 以前登記，${n(1).length} 筆：${boxes(n(1))}）貨已送到林口，1/4 起開放取貨。<br>`
+    + `<b class="k2">第二批</b>（12/30 起登記，${n(2).length} 筆：${boxes(n(2))}）<b>貨還沒到</b>，不在那次送貨裡，要另外備貨。`;
 }
 
 function orderCard(o){
   const st = o['狀態'] === '已取貨' ? 'st-done' : o['狀態'] === '已取消' ? 'st-cancel' : '';
   const when = fmtDate(o['預計取貨日期']) || '取貨日未定';
+  const bBadge = o['狀態'] === '已取消' ? '' : `<span class="badge ${BATCH_INFO[batchOf(o)].cls}">${BATCH_INFO[batchOf(o)].short}</span>`;
   const stBadge = o['狀態'] === '已取貨' ? `<span class="badge b-done">${doneWord(o)}</span>` : o['狀態'] === '已取消' ? '<span class="badge b-cancel">已取消</span>' : '';
   return `<button class="ord ${st}" onclick="openDetail('${esc(o['訂單編號'])}')">
     <div class="orow">
@@ -460,7 +486,7 @@ function orderCard(o){
       </div>
       <div class="oside"><span class="qty">${esc(qtyText(o))}</span><span class="amt">${money(amountOf(o))}</span></div>
     </div>
-    <div class="badges">${stBadge}<span class="badge ${payClass(o['結帳方式'])}">${esc(o['結帳方式'])}</span>${remitBadge(o)}<span class="badge">${esc(o['通路'])}</span><span class="badge">${esc(o['訂單編號'])}</span></div>
+    <div class="badges">${bBadge}${stBadge}<span class="badge ${payClass(o['結帳方式'])}">${esc(o['結帳方式'])}</span>${remitBadge(o)}<span class="badge">${esc(o['通路'])}</span><span class="badge">${esc(o['訂單編號'])}</span></div>
   </button>`;
 }
 
@@ -469,7 +495,7 @@ function renderList(){
   $('listCtl').hidden = state.view !== 'list';
   if (state.view === 'sched'){ renderSched(); return; }
   const list = state.data.orders
-    .filter(o => matchStatus(o, state.status) && (state.chan === 'all' || o['通路'] === state.chan) && matchQ(o))
+    .filter(o => matchStatus(o, state.status) && (state.chan === 'all' || o['通路'] === state.chan) && (state.batch === 'all' || batchOf(o) === state.batch) && matchQ(o))
     .sort((a,b) => (a['預計取貨日期']||'9999').localeCompare(b['預計取貨日期']||'9999') || a['訂單編號'].localeCompare(b['訂單編號']));
   const sum = {}; BOXES.forEach(b => sum[b] = list.reduce((s,o)=>s+(o[b]||0),0));
   const amt = list.filter(o => o['狀態'] !== '已取消').reduce((s,o)=>s+amountOf(o),0);
@@ -505,6 +531,7 @@ function renderSched(){
 
 function setStatus(k){ state.status = k; renderChips(); renderList(); }
 function setChan(k){ state.chan = k; renderChips(); renderList(); }
+function setBatch(k){ state.batch = k === 'all' ? 'all' : Number(k); renderChips(); renderList(); }
 function setView(v){
   state.view = v;
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -537,6 +564,7 @@ function openDetail(id){
     ['備註', o['備註']],
     ['經手人', o['經手人']],
     ['建立', o['建立時間']],
+    ['出貨批次', o['狀態'] === '已取消' ? '' : BATCH_INFO[batchOf(o)].long],
     ['最後更新', o['最後更新']],
   ].filter(r => r[1]);
   const live = o['狀態'] !== '已取消';
